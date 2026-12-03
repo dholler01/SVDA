@@ -1,0 +1,21 @@
+/* Estilos del módulo Viajar: formularios, listas y resumen de presupuesto. */
+.form{display:grid;gap:12px;margin-top:12px}
+.form.en-linea{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+.campo{display:grid;gap:4px;min-width:0}
+.campo label{font-size:14px;font-weight:600;color:var(--tinta)}
+.campo input,.campo select,.campo textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;
+  border:1.5px solid var(--tinta-2);background:var(--arena);color:var(--tinta);font:16px system-ui}
+.campo textarea{min-height:88px}
+.campo input:focus-visible,.campo select:focus-visible,.campo textarea:focus-visible{outline:3px solid var(--duna);outline-offset:2px}
+.items{list-style:none;padding:0;margin:8px 0}
+.fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea);min-width:0}
+.fila>span,.chk{min-width:0;overflow-wrap:anywhere}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;flex:1}
+.chk input{width:24px;height:24px;accent-color:var(--btn);flex:none}
+.btn.chico{min-height:44px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.resumen div{background:var(--papel);border:1px solid var(--linea);border-radius:14px;padding:10px;min-width:0}
+.resumen b{display:block;font:600 17px Georgia,serif;overflow-wrap:anywhere}
+.resumen span{font-size:13px;color:var(--tinta-2)}
+.fecha{font:400 14px system-ui;color:var(--tinta-2);text-transform:capitalize}
