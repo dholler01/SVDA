@@ -1,0 +1,8 @@
+/* Estilos del módulo Diario: miniaturas, visor y texto de notas. */
+.nota-texto{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+.miniaturas{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.miniatura{display:block;width:100%;aspect-ratio:1;padding:0;border:2px solid var(--linea);border-radius:12px;overflow:hidden;background:var(--arena-2);cursor:pointer}
+.miniatura img{width:100%;height:100%;object-fit:cover;display:block}
+.miniatura:focus-visible{outline:3px solid var(--duna);outline-offset:2px}
+.visor .foto-grande{width:100%;max-height:70vh;object-fit:contain;border-radius:12px;background:var(--arena-2)}
+.visor .acciones{margin-top:10px}
