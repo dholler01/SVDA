@@ -30,7 +30,7 @@
   };
   const esFav = (id) => leerFav().includes(id);
   const favBtn = (id, nombre) =>
-    `<button class="btn suave" data-fav="${esc(id)}" aria-pressed="${esFav(id)}" aria-label="Guardar en favoritos: ${esc(nombre)}">${esFav(id) ? "♥ Guardado" : "♡ Guardar"}</button>`;
+    `<button class="btn suave" data-fav="${esc(id)}" aria-pressed="${esFav(id)}"><span class="ico" aria-hidden="true">${esFav(id) ? "♥" : "♡"}</span> Guardar<span class="sr"> en favoritos: ${esc(nombre)}</span></button>`;
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-fav]");
@@ -41,7 +41,7 @@
     if (location.hash === "#favoritos") return render();
     document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach((x) => {
       x.setAttribute("aria-pressed", esFav(id));
-      x.textContent = esFav(id) ? "♥ Guardado" : "♡ Guardar";
+      x.querySelector(".ico").textContent = esFav(id) ? "♥" : "♡";
     });
   });
 
@@ -53,11 +53,11 @@
 
   /* ---------- vistas ---------- */
   const vistaCielo = () => `
-    <h1 class="titulo">Desde el cielo</h1>
+    <h1 class="titulo">Faiyum desde el cielo</h1>
     <p class="intro">Faiyum, Egipto, visto desde un satélite. Cuatro imágenes que parecen pinturas.</p>
     ${D.galeria.map((g) => `
       <article class="card ${g.principal ? "principal" : ""}">
-        <img class="foto" src="${esc(g.img)}" alt="${esc(g.titulo)}: vista aérea de ${esc(g.lugar)}. ${esc(g.texto)}" loading="${g.principal ? "eager" : "lazy"}">
+        <img class="foto" src="${esc(g.img)}" alt="${esc(g.titulo)}, vista satelital de ${esc(g.lugar)}" loading="${g.principal ? "eager" : "lazy"}">
         <div class="cuerpo">
           ${g.principal ? '<span class="pill-principal">La que lo empezó todo</span>' : ""}
           <h3>${esc(g.titulo)}</h3>
@@ -76,8 +76,8 @@
   const vistaMapa = () => `
     <h1 class="titulo">Explorar Faiyum</h1>
     <p class="intro">Toca un punto para ver su ficha. El mapa usa imágenes satelitales de Esri.</p>
-    <div id="mapa-el" role="application" aria-label="Mapa satelital de Faiyum"></div>
-    <div class="leyenda"><span><b style="color:#c48a3f">●</b> Galería</span><span><b style="color:#d9534f">●</b> Pueblo</span><span><b style="color:#2f6b3c">●</b> Naturaleza</span><span><b style="color:#2b6cb0">●</b> Oasis</span></div>
+    <div id="mapa-el" role="region" aria-label="Mapa satelital de Faiyum. La lista de lugares está debajo."></div>
+    <div class="leyenda"><span><b class="pin g" aria-hidden="true">◆</b> Galería</span><span><b class="pin p" aria-hidden="true">⌂</b> Pueblo</span><span><b class="pin n" aria-hidden="true">▲</b> Naturaleza</span><span><b class="pin o" aria-hidden="true">●</b> Oasis</span></div>
     <ul class="lista-lugares">
       ${D.lugares.map((p) => `
         <li><div><b>${esc(p.nombre)}</b> ${tag(p.estado)}
@@ -95,9 +95,14 @@
       maxZoom: 17,
       attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics y la comunidad GIS"
     }).addTo(mapa);
-    const color = { galeria: "#c48a3f", pueblo: "#d9534f", naturaleza: "#2f6b3c", oasis: "#2b6cb0" };
+    const glifo = { galeria: ["g", "◆"], pueblo: ["p", "⌂"], naturaleza: ["n", "▲"], oasis: ["o", "●"] };
     const pts = D.lugares.map((p) => {
-      const m = L.circleMarker([p.lat, p.lng], { radius: 9, color: "#fff", weight: 2, fillColor: color[p.tipo], fillOpacity: 1 }).addTo(mapa);
+      const [c, g] = glifo[p.tipo];
+      /* L.marker (no circleMarker): se enfoca con Tab y abre la ficha con Enter */
+      const m = L.marker([p.lat, p.lng], {
+        keyboard: true, title: p.nombre, alt: p.nombre,
+        icon: L.divIcon({ className: "pin-mapa", html: `<span class="pin ${c}" aria-hidden="true">${g}</span>`, iconSize: [36, 36], iconAnchor: [18, 18] })
+      }).addTo(mapa);
       m.bindPopup(`<b>${esc(p.nombre)}</b><br>${esc(p.desc)}<br>${tag(p.estado)}<br>
         <a href="${gmaps(p.lat, p.lng)}" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a>`);
       return [p.lat, p.lng];
@@ -180,8 +185,13 @@
     document.querySelectorAll(".tabs a").forEach((a) =>
       a.dataset.tab === nombre ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     if (nombre === "mapa") iniciarMapa();
+    const h1 = $vista.querySelector("h1");
+    document.title = (h1 ? h1.textContent + " · " : "") + "Desde el cielo";
     window.scrollTo(0, 0);
+    if (moverFoco && h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
   }
-  window.addEventListener("hashchange", render);
+  let moverFoco = false;
+  document.querySelector(".salto").addEventListener("click", (e) => { e.preventDefault(); $vista.focus(); });
+  window.addEventListener("hashchange", () => { moverFoco = true; render(); });
   render();
 })();

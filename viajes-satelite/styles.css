@@ -1,12 +1,12 @@
 :root{
   --arena:#f3e9d8; --arena-2:#eadcc2; --papel:#fbf6ec; --tinta:#3b2f22; --tinta-2:#6b5a47;
-  --duna:#c48a3f; --duna-osc:#8f5f1f; --linea:#decfb2;
+  --duna:#c48a3f; --duna-osc:#8f5f1f; --btn:#8f5f1f; --on-btn:#ffffff; --linea:#decfb2;
   --ok:#2f6b3c; --ok-bg:#e3efdd; --ojo:#8a5a00; --ojo-bg:#fbe9c2; --nd:#5c5c5c; --nd-bg:#e6e1d8;
   --r:18px; --nav-h:64px;
 }
 @media (prefers-color-scheme:dark){
   :root{--arena:#241d15; --arena-2:#2e251a; --papel:#2b2318; --tinta:#f0e6d2; --tinta-2:#c3b49a;
-    --duna:#e0a655; --duna-osc:#f0c27f; --linea:#46391f;
+    --duna:#e0a655; --duna-osc:#f0c27f; --btn:#e0a655; --on-btn:#2b2318; --linea:#46391f;
     --ok:#9bd3a6; --ok-bg:#1f3524; --ojo:#f3cf84; --ojo-bg:#47360f; --nd:#cfcfcf; --nd-bg:#3a352c;}
 }
 *{box-sizing:border-box}
@@ -27,8 +27,8 @@ main{padding:0 16px 24px;max-width:760px;margin:0 auto;outline:none}
 .tabs{position:fixed;inset:auto 0 0 0;height:calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);display:flex;background:var(--papel);
   border-top:1px solid var(--linea);z-index:1000}
-.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  text-decoration:none;color:var(--tinta-2);font-size:11px;min-width:0}
+.tabs a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  text-decoration:none;color:var(--tinta-2);font-size:12px;min-width:0;overflow-wrap:anywhere;text-align:center}
 .tabs i{font-style:normal;font-size:19px;line-height:1}
 .tabs a[aria-current="page"]{color:var(--duna-osc);font-weight:700}
 .tabs a:focus-visible,button:focus-visible,summary:focus-visible,.btn:focus-visible{outline:3px solid var(--duna);outline-offset:2px;border-radius:10px}
@@ -40,21 +40,21 @@ main{padding:0 16px 24px;max-width:760px;margin:0 auto;outline:none}
 .lugar{color:var(--tinta-2);font-size:14px;margin:2px 0 8px}
 .foto{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--arena-2)}
 .card.principal .foto{aspect-ratio:4/3}
-.pill-principal{display:inline-block;background:var(--duna);color:#fff;font-size:12px;padding:2px 10px;border-radius:99px;margin-bottom:6px}
-.credito{font-size:12px;color:var(--tinta-2);margin-top:10px}
+.pill-principal{display:inline-block;background:var(--btn);color:var(--on-btn);font-size:13px;padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.credito{font-size:13px;color:var(--tinta-2);margin-top:10px}
 .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;
-  border-radius:99px;border:1px solid var(--duna);background:var(--duna);color:#fff;
+  border-radius:99px;border:2px solid var(--btn);background:var(--btn);color:var(--on-btn);
   font:600 15px system-ui;text-decoration:none;cursor:pointer}
-.btn.suave{background:transparent;color:var(--duna-osc)}
-.btn[aria-pressed="true"]{background:var(--duna-osc);border-color:var(--duna-osc);color:#fff}
+.btn.suave{background:transparent;color:var(--duna-osc);border-color:var(--duna-osc)}
+.btn[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--papel)}
 
 /* etiquetas de estado */
-.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:99px;vertical-align:middle}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:99px;vertical-align:middle}
 .tag.verificado{background:var(--ok-bg);color:var(--ok)}
 .tag.por-confirmar{background:var(--ojo-bg);color:var(--ojo)}
 .tag.no-disponible{background:var(--nd-bg);color:var(--nd)}
-.fuente{display:block;font-size:12px;color:var(--tinta-2);margin-top:2px;overflow-wrap:anywhere}
+.fuente{display:block;font-size:13px;color:var(--tinta-2);margin-top:2px;overflow-wrap:anywhere}
 .dato{margin:10px 0}
 .dato b{display:block;font-size:13px;color:var(--tinta-2);font-weight:600}
 .aviso{background:var(--ojo-bg);color:var(--ojo);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
@@ -77,8 +77,31 @@ main{padding:0 16px 24px;max-width:760px;margin:0 auto;outline:none}
 .etq{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--duna-osc);margin:18px 0 8px}
 .cierre{font-family:Georgia,serif;font-size:18px;border-left:4px solid var(--duna);padding-left:14px;margin:20px 0}
 
-.pie{font-size:12px;color:var(--tinta-2);margin:24px 0 4px;border-top:1px solid var(--linea);padding-top:12px}
+.pie{font-size:13px;color:var(--tinta-2);margin:24px 0 4px;border-top:1px solid var(--linea);padding-top:12px}
 .vacio{text-align:center;color:var(--tinta-2);padding:40px 10px}
 
 @media (min-width:720px){.dosCol{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}.card:hover{box-shadow:0 6px 20px rgba(80,55,20,.12)}}
+
+/* ---- accesibilidad y pulido ---- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.salto{position:absolute;left:8px;top:-60px;background:var(--btn);color:var(--on-btn);padding:10px 14px;border-radius:10px;z-index:2000}
+.salto:focus{top:8px}
+h1:focus{outline:none}
+html{scroll-padding-bottom:calc(var(--nav-h) + 16px)}
+.fuente a{padding:6px 0;display:inline-block}
+/* marcadores: forma + color, no solo color */
+.pin{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
+  border:3px solid #fff;color:#fff;font-size:16px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.leyenda .pin{width:26px;height:26px;font-size:13px;border-width:2px;box-shadow:none;vertical-align:middle}
+.pin.g{background:#8f5f1f}.pin.p{background:#b03a36}.pin.n{background:#2f6b3c}.pin.o{background:#2b6cb0}
+.pin-mapa{background:none;border:0}
+.leaflet-marker-icon:focus-visible .pin{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #000}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:22px!important}
+.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font-size:24px;line-height:44px}
+/* pantallas muy estrechas / zoom 200%: la barra se parte en filas */
+@media (max-width:360px){
+  :root{--nav-h:112px}
+  .tabs{flex-wrap:wrap}
+  .tabs a{flex:1 0 33.33%;min-height:56px}
+}
