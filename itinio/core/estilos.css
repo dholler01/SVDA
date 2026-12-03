@@ -119,3 +119,11 @@ html{scroll-padding-bottom:calc(var(--nav-h) + 16px)}
 .h2{font-size:20px;margin:22px 0 10px}
 .card .h2{margin-top:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- partes de la app (selector superior) ---- */
+.grupos{display:flex;gap:6px}
+.grupos a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;font-weight:700;font-size:15px;
+  text-decoration:none;color:var(--tinta);border:2px solid var(--tinta)}
+.grupos a[aria-current="true"]{background:var(--tinta);color:var(--papel)}
+.grupos a:focus-visible{outline:3px solid var(--duna);outline-offset:2px}
+.top .modulos{flex-basis:100%}

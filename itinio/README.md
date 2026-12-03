@@ -7,15 +7,23 @@ App web estática para inspirarse con paisajes vistos desde satélite y planear 
 ## Está dividida en módulos que se pueden separar
 | Entrada | Qué es | Carga |
 |---|---|---|
-| `index.html` | Itinio completa | núcleo + Wow + Viajar + Diario |
+| `index.html` | Itinio completa | núcleo + Wow + Viajar + Diario + Miami (en dos partes: Desiertos y Miami) |
 | `wow.html` | Solo inspiración: Cielo, Curiosidades, Números | núcleo + Wow |
 | `viajar.html` | Solo planificador: Viajes, Mapa, Dormir, Comparar | núcleo + Viajar |
 | `diario.html` | Solo diario: notas y fotos del viaje | núcleo + Diario |
+| `miami.html` | Solo Miami: guía para viajar en febrero y marzo | núcleo + Miami |
 
 - `core/`: `nucleo.js` (rutas `#modulo-seccion`, almacenamiento local, favoritos, piezas de interfaz), `datos-base.js`, `estilos.css`.
 - `modules/wow/` y `modules/viajar/`: cada uno con `datos.js`, su `.js` y su `.css`. Un módulo se registra con `Itinio.registrar({ id, nombre, icono, tabs })`.
 - Para añadir un módulo: crea su carpeta, regístralo y súmalo a un HTML. No hace falta tocar el núcleo.
 - `herramientas/empaquetar.py SALIDA [wow|viajar|todo]`: genera un único HTML (para visores que aceptan un solo archivo).
+
+## Partes de la app
+`core/grupos.js` agrupa los módulos en partes con su propio tema: **Desiertos** (Wow, Viajar, Diario) y **Miami**. Miami es independiente: sus datos (`window.DATA_MIAMI`), sus claves de almacenamiento (`miami-*`), sus favoritos y su paleta (`body[data-grupo="miami"]`) no tocan nada de Desiertos. Un módulo con `sinFavoritos: true` trae sus propios favoritos.
+
+## Miami (febrero y marzo de 2027)
+Resumen (visa, vuelo, clima, eventos, transporte), Dormir (dónde buscar, reglas de alquiler, zonas base), Mapa ilustrativo y ficticio, Fechas (calendario feb–mar, plan propio) y Favoritos. El mapa es esquemático: no está a escala ni sirve para navegar.
+Estructura inspirada en el tipo de guía de destino de apps y sitios como Civitatis, Wanderlog, Lonely Planet y la guía de Airbnb (elegir zona base, mapa de zonas, cuándo ir, plan propio). Solo la estructura; no se copió texto ni diseño. Las páginas oficiales de turismo de Miami no se pudieron leer desde el entorno de desarrollo.
 
 ## Reglas de datos
 Cada dato tiene valor, estado (verificado / por confirmar / no disponible), fuente y fecha. Lo que escribe la persona en «Mis viajes» (presupuesto, actividades) son sus propias cifras: la app no inventa precios ni reseñas. Las listas de equipaje y documentos son sugerencias genéricas.
@@ -23,8 +31,9 @@ Cada dato tiene valor, estado (verificado / por confirmar / no disponible), fuen
 ## Pendiente antes de publicar
 1. Licencia de las imágenes Earth View: por confirmar (ver aviso en la app).
 2. Mapa: teselas Esri con atribución; revisar condiciones de uso.
-3. Visas, presupuestos de varios destinos, coordenadas de referencia: por confirmar.
-4. Los viajes y las notas viven en el navegador (localStorage); las fotos en IndexedDB, reducidas a 1600 px y sin salir del dispositivo. «Respaldo» copia viajes y notas como texto; las fotos no van en la copia.
+3. Miami: casi todo está «por confirmar» (visa B1/B2, vuelos, reglas de alquiler, zonas), salvo la fecha del Miami Open publicada por su sitio oficial. Fechas 2027 de otros eventos y temperatura: no disponibles.
+4. Visas, presupuestos de varios destinos, coordenadas de referencia: por confirmar.
+5. Los viajes y las notas viven en el navegador (localStorage); las fotos en IndexedDB, reducidas a 1600 px y sin salir del dispositivo. «Respaldo» copia viajes y notas como texto; las fotos no van en la copia.
 
 ## Inspiración
 Funciones vistas en proyectos abiertos populares de planificación de viajes (TREK, AdventureLog, itskovacs/trip). Solo como idea: no se copió código. TREK y AdventureLog usan licencias copyleft (AGPL-3.0 y GPL-3.0).

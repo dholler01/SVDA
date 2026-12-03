@@ -1,0 +1,50 @@
+/* Parte «Miami»: identidad propia (aqua, coral y sol), tipografía de trazo grueso y fichas redondeadas.
+   Solo actúa cuando body[data-grupo="miami"]; no afecta a Desiertos. */
+body[data-grupo="miami"]{
+  --arena:#eef8f7; --arena-2:#d9eeed; --papel:#ffffff; --tinta:#10303a; --tinta-2:#4a6570; --linea:#cfe6e4;
+  --duna:#0b7a84; --duna-osc:#0b7a84; --btn:#0b7a84; --on-btn:#ffffff; --r:24px;
+  --m-coral:#c8473f; --m-sol:#f6c445; --m-agua:#7fd6d6; --m-cielo:#bfe9ee;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) body[data-grupo="miami"]{
+    --arena:#0c1d24; --arena-2:#173039; --papel:#12303a; --tinta:#e6f4f5; --tinta-2:#a9c7cc; --linea:#254852;
+    --duna:#5fd0d8; --duna-osc:#5fd0d8; --btn:#5fd0d8; --on-btn:#0c1d24; --m-coral:#ff8a80; --m-cielo:#17414d;}
+}
+:root[data-theme="dark"] body[data-grupo="miami"]{
+  --arena:#0c1d24; --arena-2:#173039; --papel:#12303a; --tinta:#e6f4f5; --tinta-2:#a9c7cc; --linea:#254852;
+  --duna:#5fd0d8; --duna-osc:#5fd0d8; --btn:#5fd0d8; --on-btn:#0c1d24; --m-coral:#ff8a80; --m-cielo:#17414d;}
+body[data-grupo="miami"] h1,body[data-grupo="miami"] h2,body[data-grupo="miami"] h3,body[data-grupo="miami"] .marca,body[data-grupo="miami"] .km{
+  font-family:"Avenir Next","Futura","Trebuchet MS",system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+body[data-grupo="miami"] .titulo{font-size:30px}
+body[data-grupo="miami"] .card{border-width:2px}
+
+.hero-svg{display:block;width:100%;height:auto;border-radius:var(--r);margin:8px 0 12px}
+.h-cielo{fill:var(--m-cielo)}.h-sol{fill:var(--m-coral)}.h-franja1{fill:var(--m-sol)}.h-franja2{fill:var(--arena)}.h-franja3{fill:var(--m-sol)}
+.h-mar{fill:var(--duna)}.h-tronco{stroke:var(--tinta);stroke-width:5;fill:none;stroke-linecap:round}.h-hojas{stroke:var(--tinta);stroke-width:5;fill:none;stroke-linecap:round}
+.atajos{margin:4px 0 16px}
+.chip{display:inline-block;background:var(--m-cielo);color:var(--tinta);font-size:13px;font-weight:700;padding:3px 12px;border-radius:99px;margin-bottom:6px}
+.pasos{margin:4px 0 8px;padding-left:22px}.pasos li{margin:6px 0}
+
+.mapa-svg{display:block;width:100%;height:auto;max-height:70vh;border-radius:var(--r);border:2px solid var(--linea)}
+.m-oceano{fill:var(--m-cielo)}.m-tierra{fill:var(--arena-2)}.m-bahia{fill:var(--m-agua);opacity:.7}.m-isla{fill:var(--arena-2)}
+.m-txt{fill:var(--tinta-2);font:600 12px system-ui;letter-spacing:.06em}
+.m-norte path{fill:var(--tinta)}.m-norte text{fill:var(--tinta);font:700 13px system-ui}
+.m-sello{fill:var(--tinta-2);font:italic 12px system-ui}
+.m-zona rect{fill:var(--papel);stroke:var(--btn);stroke-width:2.5}
+.m-zona text{fill:var(--tinta);font:700 13px system-ui;pointer-events:none}
+.m-zona[role="button"]{cursor:pointer}
+.m-zona.sel rect{fill:var(--btn)}.m-zona.sel text{fill:var(--on-btn)}
+.m-zona.aero rect{fill:none;stroke:var(--tinta-2);stroke-dasharray:5 4}
+.m-zona[role="button"]:focus{outline:none}.m-zona[role="button"]:focus-visible rect{stroke:var(--m-coral);stroke-width:5}
+.ficha-zona{margin-top:12px}
+
+.cal{width:100%;border-collapse:collapse;margin:10px 0;table-layout:fixed;background:var(--papel);border:2px solid var(--linea);border-radius:12px}
+.cal caption{font:800 18px system-ui;text-align:left;text-transform:capitalize;padding:8px 2px}
+.cal th{font-size:13px;color:var(--tinta-2);padding:6px 0}
+.cal td{height:44px;text-align:center;border-top:1px solid var(--linea);position:relative;font-size:15px}
+.cal td.est{background:var(--btn);color:var(--on-btn);font-weight:800}
+.cal td.ev i{position:absolute;right:3px;top:1px;font-style:normal;font-size:11px;color:var(--m-coral)}
+.cal td.est.ev i{color:var(--on-btn)}
+.leyenda-cal{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--tinta-2);margin:8px 0}
+.k{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;border:2px solid var(--linea);font-size:13px;margin-right:6px}
+.k.est{background:var(--btn);color:var(--on-btn)}.k.ev{color:var(--m-coral)}

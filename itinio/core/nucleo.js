@@ -67,7 +67,9 @@
 
   /* ---------- registro y rutas ---------- */
   I.registrar = (m) => { I.modulos[m.id] = m; I.orden.push(m.id); };
-  const tabsDe = (m) => [...m.tabs, favTab];
+  const tabsDe = (m) => (m.sinFavoritos ? m.tabs : [...m.tabs, favTab]);
+  /* Partes de la app: Itinio.grupos = [{ id, nombre, icono, modulos:[ids] }] (opcional). Cada parte tiene su tema. */
+  const grupoDe = (modId) => (I.grupos || []).find((g) => g.modulos.includes(modId)) || { id: "app", modulos: I.orden };
   I.ruta = () => {
     const h = (location.hash || "").slice(1), i = h.indexOf("-");
     const m = i < 0 ? h : h.slice(0, i);
@@ -88,7 +90,14 @@
       '<p class="pie">Cada dato muestra si está <b>verificado</b>, <b>por confirmar</b> o <b>no disponible</b>, con fuente y fecha. Si falta algo, lo decimos.</p>';
     document.getElementById("tabs").innerHTML = tabs.map((x) =>
       `<a href="#${m.id}-${x.id}"${x.id === t.id ? ' aria-current="page"' : ""}><i aria-hidden="true">${x.icono}</i>${esc(x.titulo)}</a>`).join("");
-    document.getElementById("modulos").innerHTML = I.orden.length < 2 ? "" : I.orden.map((id) => {
+    const g = grupoDe(m.id), mods = g.modulos.filter((id) => I.modulos[id]);
+    document.body.dataset.grupo = g.id;
+    const gn = document.getElementById("grupos");
+    if (gn) gn.innerHTML = (I.grupos || []).length < 2 ? "" : I.grupos.map((gr) => {
+      const primero = gr.modulos.find((id) => I.modulos[id]);
+      return primero ? `<a href="#${primero}-${(I.ultima && I.ultima[primero]) || I.modulos[primero].tabs[0].id}"${gr.id === g.id ? ' aria-current="true"' : ""}><span aria-hidden="true">${gr.icono}</span> ${esc(gr.nombre)}</a>` : "";
+    }).join("");
+    document.getElementById("modulos").innerHTML = mods.length < 2 ? "" : mods.map((id) => {
       const mm = I.modulos[id];
       return `<a href="#${id}-${(I.ultima && I.ultima[id]) || mm.tabs[0].id}"${id === m.id ? ' aria-current="true"' : ""}><span aria-hidden="true">${mm.icono}</span> ${esc(mm.nombre)}</a>`;
     }).join("");
