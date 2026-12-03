@@ -55,6 +55,11 @@
         ojo: "Miami Beach tiene reglas propias para alquileres de corta estancia: verifica el permiso antes de reservar.",
         tags: ["playa", "noche", "arte", "caminar"], mov: "Una nota del Miami Herald la cita como zona caminable.",
         q: "South Beach, Miami Beach, FL", fuente: "Guías de viaje (Lonely Planet, Time Out, Rough Guides, Nomadic Matt). " + BUSQ },
+      { id: "z-aventura", nombre: "Aventura", rol: "Cerca del congreso", lat: 25.957, lng: -80.139,
+        que: "Zona al norte, donde queda la sede que mencionan los listados del congreso AMWC (JW Marriott Miami Turnberry). No encontramos guías turísticas de esta zona en nuestra búsqueda, así que no podemos describir su ambiente ni su oferta de alojamiento económico.",
+        ojo: "Los alquileres tipo Airbnb pueden tener reglas propias de cada edificio o ciudad: pregunta antes de reservar.",
+        tags: ["congreso"], mov: "Queda a unos 20 km en línea recta de South Beach (distancia calculada, no tiempo de viaje).",
+        q: "Aventura, FL", fuente: "Listados de eventos para la sede; sin guía turística leída. " + BUSQ },
       { id: "z-midbeach", nombre: "Mid-Beach", rol: "Resorts y calma", lat: 25.812, lng: -80.123,
         que: "Zona intermedia de Miami Beach: ambiente algo más tranquilo y adulto que South Beach, con resorts de lujo. Una guía advierte que se camina menos que en South Beach.",
         ojo: "Miami Beach tiene reglas propias para alquileres de corta estancia: verifica el permiso antes de reservar.",
@@ -98,6 +103,7 @@
     /* ---- Mapa ilustrativo (ficticio): posiciones relativas, no a escala ---- */
     mapa: [
       { id: "z-aeropuerto", nombre: "Aeropuerto (MIA)", x: 24, y: 120, w: 110, h: 34, tipo: "aero" },
+      { id: "z-aventura", x: 262, y: 16, w: 128, h: 34 },
       { id: "z-wynwood", x: 140, y: 70, w: 96, h: 34 },
       { id: "z-northbeach", x: 262, y: 62, w: 128, h: 34 },
       { id: "z-downtown", x: 150, y: 160, w: 96, h: 34 },
@@ -122,19 +128,54 @@
       "Confirmar las fechas de los eventos de marzo"
     ],
     eventos: [
+      { id: "ev-amwc", nombre: "Congreso AMWC Americas (por confirmar)", desde: "2027-02-13", hasta: "2027-02-15" },
       { id: "ev-open", nombre: "Miami Open (fechas sujetas a cambio)", desde: "2027-03-14", hasta: "2027-03-28" },
       { id: "ev-viernes", nombre: "Viernes Culturales en Little Havana (tercer viernes, según una guía)", dias: ["2027-02-19", "2027-03-19"] }
     ],
     eventoViernes: D("Una guía menciona el festival gratuito Viernes Culturales, el tercer viernes de cada mes, en Little Havana. En 2027 serían el 19 de febrero y el 19 de marzo. Confirmar horario y si sigue vigente.", "por confirmar", BUSQ),
 
+    /* ---- Congreso AMWC Americas 2027 ---- */
+    sede: { nombre: "JW Marriott Miami Turnberry Resort & Spa", lat: 25.958, lng: -80.142 },
+    congreso: {
+      fechas: D("Del 13 al 15 de febrero de 2027 (3 días), según varios listados de eventos.", "por confirmar", "Showsbee, Luminik y Clocate. " + BUSQ + ". Web del organizador: amwcamericas.com (no apareció en la búsqueda)"),
+      sede: D("JW Marriott Miami Turnberry Resort & Spa, en Aventura (19999 W Country Club Dr). Un listado de Canton Fair lo asocia al Miami Beach Convention Center, que parece un error porque los demás dicen Turnberry. Un listado antiguo decía «por definir».", "por confirmar", "Showsbee, Luminik, Clocate y Canton Fair. " + BUSQ),
+      hotel: NA("No encontramos un hotel oficial del congreso ni una tarifa de grupo"),
+      habitaciones: D("La ficha del hotel sede dice que tiene 685 habitaciones y suites. Que muchos asistentes se alojen ahí es una deducción nuestra, no un dato.", "por confirmar", "Ficha del hotel en marriott.com y miamiandbeaches.com. " + BUSQ),
+      preguntas: [
+        "¿El congreso tiene hotel oficial o un bloque de habitaciones con tarifa especial?",
+        "¿La invitación ya incluye hotel, traslados o inscripción pagada?",
+        "¿Cuáles son las fechas y el horario exactos de cada día (cada día de 13 a 15 de febrero)?",
+        "¿Hay transporte entre el hotel oficial y la sede?"
+      ]
+    },
+    /* Comparación para el caso del usuario (un mes de turismo, ahorrando, con 3 días de congreso al norte) */
+    comparar: [
+      { id: "z-southbeach", turismo: "Muy alto", ahorro: "Bajo: las guías la señalan como la más cara", sinauto: "Sí, se camina" },
+      { id: "z-midbeach", turismo: "Medio", ahorro: "Medio: una guía dice que entre las calles 23 y 63 suele estar el mejor valor", sinauto: "Menos que South Beach" },
+      { id: "z-northbeach", turismo: "Bajo", ahorro: "Alto: las guías la citan como la más económica de Miami Beach", sinauto: "Menos opciones para comer" },
+      { id: "z-brickell", turismo: "Medio (ciudad)", ahorro: "Medio: sin dato de precios", sinauto: "Sí: Metrorail y Metromover" },
+      { id: "z-aventura", turismo: "Sin dato", ahorro: "Sin dato", sinauto: "Sin dato" }
+    ],
+    avisoComparar: "Las columnas resumen lo que dicen las guías. Es un criterio nuestro, no reseñas ni precios, y puede cambiar según la fecha.",
+    planMes: D("Una guía sugiere pasar la primera o las dos primeras semanas en South Beach para ver lo clásico y después cambiar a una base más tranquila o más barata (Brickell, Mid-Beach o un apartamento).", "por confirmar", "Guías de dónde alojarse en Miami (Nomadic Matt, Travel Lemming y otras). " + BUSQ),
+    /* Hoteles que las guías citan como económicos (sin precios: no los copiamos) */
+    hoteles: {
+      "z-southbeach": { nombres: ["Gale South Beach", "Freehand Miami Beach", "Circa 39", "El Paseo", "Casa Ocean", "Casa Collins", "Albion Hotel", "Nassau Suite", "Claremont Hotel", "Lennox Miami Beach"], fuente: "SmarterTravel, Expedia, Booking.com y una guía de dónde alojarse. " + BUSQ },
+      "z-brickell": { nombres: ["Smart Brickell Hotel"], fuente: "Una guía de dónde alojarse (la describe como hotel de 3 estrellas con suites). " + BUSQ },
+      "z-midbeach": { nombres: [], fuente: "Una guía de Expedia recomienda mirar entre las calles 23 y 63, pero no nombra hoteles concretos. " + BUSQ },
+      "z-aventura": { nombres: ["JW Marriott Miami Turnberry Resort & Spa (sede del congreso, no económico por naturaleza: confirmar tarifas)"], fuente: "Ficha del hotel. " + BUSQ }
+    },
+    precioHotel: NA("No copiamos precios de hoteles: varían por fecha y por plataforma. Una plataforma muestra Casa Collins en unos US$141 por noche, sin fecha confirmada; no lo tomes como tarifa"),
+
     /* ---- Explorar ---- */
-    etiquetas: { playa: "Playa", noche: "Vida nocturna", arte: "Arte y arquitectura", cultura: "Cultura e historia", naturaleza: "Naturaleza y parques",
+    etiquetas: { congreso: "Cerca del congreso", playa: "Playa", noche: "Vida nocturna", arte: "Arte y arquitectura", cultura: "Cultura e historia", naturaleza: "Naturaleza y parques",
       tranquilo: "Ambiente tranquilo", caminar: "Caminar", sinauto: "Moverme sin auto", familia: "Ir en familia" },
     avisoReco: "Orientación basada en lo que dicen las guías de cada zona. Es un criterio nuestro: no son reseñas, y no incluye precios, seguridad ni disponibilidad.",
     tamano: D("Una fuente indica que hay poco más de 25 millas (unos 40 km) entre el borde de los Everglades y el océano Atlántico. No encontramos cifras oficiales del área de la ciudad.", "por confirmar", BUSQ),
     autoSi: D("Las fuentes no coinciden: una dice que para explorar Miami a fondo se necesita auto; otra, que quien se queda en Miami, Miami Beach o el centro puede armar el viaje con transporte público, transporte compartido y quizá un auto alquilado para una o dos salidas.", "por confirmar", BUSQ + " (Miami New Times, Smarter Travel y otras)"),
     transporteLimites: D("Una guía señala que el Metrorail no llega a Miami Beach, Coconut Grove ni al Hard Rock Stadium (sede del Miami Open). El Metromover recorre el centro y Brickell.", "por confirmar", "Time Out y otras guías. " + BUSQ),
     puntosExtra: [
+      { id: "x-amwc", nombre: "Sede del congreso (JW Marriott Turnberry)", lat: 25.958, lng: -80.142 },
       { id: "x-mia", nombre: "Aeropuerto de Miami (MIA)", lat: 25.7959, lng: -80.287 },
       { id: "x-stadium", nombre: "Hard Rock Stadium (Miami Open)", lat: 25.958, lng: -80.2389 }
     ],

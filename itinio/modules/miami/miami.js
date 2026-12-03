@@ -1,6 +1,6 @@
 /* Parte «Miami»: guía para viajar entre febrero y marzo.
    Independiente de las demás: usa su propia información (window.DATA_MIAMI) y sus propias claves de
-   almacenamiento («miami-*»). Pestañas: Resumen, Dormir, Mapa (ilustrativo), Fechas y Favoritos propios. */
+   almacenamiento («miami-*»). Pestañas: Inicio, Dormir, Explorar, Mapa (ilustrativo) y Mi viaje (congreso, fechas y guardados). */
 (() => {
   const I = window.Itinio, M = window.DATA_MIAMI;
   const { esc, tag, dato, uid, leer, guardar, campo, linkify } = I;
@@ -9,15 +9,23 @@
   const gmq = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
   const fechaTxt = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
   const tab = (id) => `<a class="btn suave chico" href="#miami-${id}">`;
+  const ic = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+  const ICONOS = {
+    inicio: ic('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+    dormir: ic('<path d="M3 18v-8"/><path d="M3 14h18v4"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.5"/>'),
+    explorar: ic('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+    mapa: ic('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>'),
+    viaje: ic('<rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M4 13h16"/>')
+  };
 
   /* ---------- favoritos propios (no se mezclan con los de Desiertos) ---------- */
   const favs = () => leer("miami-favs", []);
   const esFav = (id) => favs().includes(id);
-  const favBtn = (id, n) => `<button class="btn suave chico" data-act="m-fav" data-id="${id}" aria-pressed="${esFav(id)}"><span class="ico" aria-hidden="true">${esFav(id) ? "♥" : "♡"}</span> Guardar<span class="sr"> ${esc(n)}</span></button>`;
+  const favBtn = (id, n) => `<button class="btn suave chico" data-act="m-fav" data-id="${id}" aria-pressed="${esFav(id)}"><span class="ico" aria-hidden="true">${esFav(id) ? "♥" : "♡"}</span> ${esFav(id) ? "Guardado" : "Guardar"}<span class="sr"> ${esc(n)}</span></button>`;
   I.actos["m-fav"] = (el) => {
     const id = el.dataset.id, l = favs();
     guardar("miami-favs", l.includes(id) ? l.filter((x) => x !== id) : [...l, id]);
-    if (I.ruta().tab === "favoritos") return I.refrescar();
+    if (I.ruta().tab === "viaje") return I.refrescar();
     document.querySelectorAll(`[data-act="m-fav"][data-id="${CSS.escape(id)}"]`).forEach((b) => {
       b.setAttribute("aria-pressed", esFav(id)); b.querySelector(".ico").textContent = esFav(id) ? "♥" : "♡";
     });
@@ -29,47 +37,56 @@
   const noches = (p) => (p.llegada && p.salida ? Math.round((new Date(p.salida) - new Date(p.llegada)) / 864e5) : 0);
 
   /* ---------- Resumen ---------- */
-  const hero = `<svg class="hero-svg" viewBox="0 0 400 150" role="img" aria-label="Ilustración: sol, palmera y olas">
-    <rect width="400" height="150" class="h-cielo"/><circle cx="290" cy="78" r="44" class="h-sol"/>
-    <rect y="78" width="400" height="6" class="h-franja1"/><rect y="90" width="400" height="6" class="h-franja2"/><rect y="102" width="400" height="6" class="h-franja3"/>
-    <path d="M0 122 q25-14 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V150 H0Z" class="h-mar"/>
-    <path d="M78 130 C80 100 84 78 92 54" class="h-tronco"/>
-    <path d="M92 54 q-24-8-40 8 M92 54 q-6-24-30-26 M92 54 q14-20 40-14 M92 54 q26-2 36 18 M92 54 q4 20 26 28" class="h-hojas"/></svg>`;
+  const hero = `<section class="hero" aria-labelledby="h-hero">
+      <p class="hero-k">Itinio · Miami</p>
+      <h1 class="titulo" id="h-hero">Un mes en Miami</h1>
+      <p class="hero-p">Febrero y marzo de 2027, con el congreso AMWC Americas de por medio. Guía de zonas, alojamiento y cosas wow, con cada dato etiquetado.</p>
+      <div class="hero-chips"><span>Congreso 13–15 feb · por confirmar</span><span>Visa B1/B2 · por confirmar</span></div>
+      <svg class="hero-ola" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 20 q25-18 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V40 H0Z"/></svg></section>`;
+  const acc = (titulo, cuerpo, abierto) => `<details class="acc"${abierto ? " open" : ""}><summary>${esc(titulo)}</summary><div class="acc-c">${cuerpo}</div></details>`;
 
   const resumen = () => `
     ${hero}
-    <h1 class="titulo">Miami, febrero y marzo</h1>
-    <p class="intro">Una guía para planear un viaje entre el 1 de febrero y el 31 de marzo de 2027. Cada dato dice si está verificado y de dónde viene.</p>
-    <div class="acciones atajos">${tab("explorar")}¿Qué parte me conviene?</a>${tab("dormir")}¿Dónde dormir?</a>${tab("mapa")}Mapa de zonas</a>${tab("fechas")}Mis fechas</a></div>
-    <article class="card"><div class="cuerpo"><h2 class="h2">Visa para bolivianos</h2>${dato("Estados Unidos", M.visa)}${dato("Tiempo de espera de la cita", M.tiempoCita)}</div></article>
-    <article class="card"><div class="cuerpo"><h2 class="h2">Vuelo desde Santa Cruz</h2>${dato("Rutas", M.vuelo)}${dato("Precio", M.precioVuelo)}
-      <p class="fuente">Distancia en línea recta Santa Cruz – Miami: ${I.km(window.DATA.origen, M.ciudad).toLocaleString("es-BO")} km (calculada con coordenadas de referencia) ${tag("por confirmar")}</p></div></article>
-    <article class="card"><div class="cuerpo"><h2 class="h2">Clima</h2>${dato("Febrero", M.clima)}</div></article>
-    <article class="card"><div class="cuerpo"><h2 class="h2">Eventos</h2>${dato("Miami Open", M.miamiOpen)}${dato("Otros eventos", M.otrosEventos)}${dato("Vacaciones de primavera", M.springBreak)}</div></article>
-    <article class="card"><div class="cuerpo"><h2 class="h2">Moverse</h2>${dato("Transporte", M.moverse)}</div></article>`;
+    <article class="card dest"><div class="cuerpo"><span class="chip">Nuestra sugerencia para ti</span>
+      <h2 class="h2">Base en South Beach, luego un cambio más barato</h2>
+      <p>Si quieres estar donde más turistas van y moverte fácil, las guías apuntan a South Beach. Para ahorrar en un mes, ellas mismas sugieren pasar después a Mid-Beach, North Beach o un apartamento. El congreso queda al norte, en Aventura: son 3 días y se puede ir en transporte compartido.</p>
+      <p class="fuente">Es un criterio nuestro basado en descripciones de guías, no reseñas ni precios. ${tag("por confirmar")}</p>
+      <div class="acciones">${tab("dormir")}Comparar zonas y hoteles</a>${tab("viaje")}Ver el congreso</a></div></div></article>
+    <div class="atajos-g"><a href="#miami-explorar"><b>Explorar</b><span>Qué zona, tamaño y cosas wow</span></a><a href="#miami-mapa"><b>Mapa</b><span>Zonas ilustrativas</span></a></div>
+    ${acc("Visa para bolivianos", dato("Estados Unidos", M.visa) + dato("Tiempo de espera de la cita", M.tiempoCita))}
+    ${acc("Vuelo desde Santa Cruz", dato("Rutas", M.vuelo) + dato("Precio", M.precioVuelo) + `<p class="fuente">Distancia en línea recta Santa Cruz – Miami: ${I.km(window.DATA.origen, M.ciudad).toLocaleString("es-BO")} km (calculada con coordenadas de referencia) ${tag("por confirmar")}</p>`)}
+    ${acc("Clima", dato("Febrero", M.clima))}
+    ${acc("Eventos en tus fechas", dato("Miami Open", M.miamiOpen) + dato("Otros eventos", M.otrosEventos) + dato("Vacaciones de primavera", M.springBreak))}
+    ${acc("Moverse", dato("Transporte", M.moverse))}`;
 
   /* ---------- Dormir ---------- */
+  const comparar = () => `<ul class="comp">${M.comparar.map((c) => { const z = zona(c.id), d = I.km(z, M.sede);
+    return `<li class="comp-i"><div class="comp-h"><b>${esc(z.nombre)}</b><span class="chip">${esc(z.rol)}</span></div>
+      <dl><div><dt>Turismo</dt><dd>${esc(c.turismo)}</dd></div><div><dt>Ahorro</dt><dd>${esc(c.ahorro)}</dd></div><div><dt>Sin auto</dt><dd>${esc(c.sinauto)}</dd></div>
+      <div><dt>Hasta el congreso</dt><dd>${d < 2 ? "Junto a la sede" : d + " km en línea recta"}</dd></div></dl></li>`; }).join("")}</ul>
+    <p class="fuente">${esc(M.avisoComparar)} Distancias calculadas con coordenadas aproximadas, no son tiempos de viaje. ${tag("por confirmar")}</p>`;
+  const hoteles = (z) => { const h = M.hoteles[z.id]; if (!h) return "";
+    return `<div class="dato"><b>Hoteles que citan las guías</b>${h.nombres.length ? `<ul class="hlist">${h.nombres.map((n) => `<li><a href="${gmq(n + ", " + z.nombre + ", FL")}" target="_blank" rel="noopener noreferrer">${esc(n)}<span class="sr"> en Google Maps</span></a></li>`).join("")}</ul>` : "<p>Las guías que leímos no nombran hoteles concretos aquí.</p>"}
+      <span class="fuente">Fuente: ${esc(h.fuente)} · ${esc(M.fecha)} ${tag("por confirmar")}</span></div>`; };
   const dormir = () => `
-    <h1 class="titulo">Dónde dormir en Miami</h1>
-    <p class="intro">Primero elige una zona base (te ayuda la pestaña Explorar) y luego busca dónde alquilar. Los precios dependen de la fecha y no los inventamos.</p>
-    <h2 class="h2">¿Dónde buscar?</h2>
-    <article class="card"><div class="cuerpo">
-      ${M.plataformas.map((p) => `<div class="dato"><b>${esc(p.nombre)}</b>${linkify(p.nota)}
-        ${p.url ? `<a class="btn suave chico" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Abrir ${esc(p.nombre)}</a>` : ""}</div>`).join("")}
-      ${dato("¿Cuál es la mejor?", M.sinRanking)}</div></article>
-    <h2 class="h2">Reglas de alquiler en Miami</h2>
-    <article class="card"><div class="cuerpo">${M.reglas.map((r, i) => dato("Regla " + (i + 1), r)).join("")}
-      <p class="fuente">Las reglas cambian. Confirma en las páginas oficiales antes de reservar.</p></div></article>
-    <h2 class="h2">Antes de reservar un Airbnb</h2>
-    <article class="card"><div class="cuerpo"><ol class="pasos">${M.antesDeReservar.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
-      <p class="fuente">Son consejos de precaución generales, no datos de un anuncio concreto.</p></div></article>
-    <h2 class="h2">Zonas para elegir base</h2>
-    ${M.zonas.map((z) => `<article class="card"><div class="cuerpo"><span class="chip">${esc(z.rol)}</span><h3>${esc(z.nombre)}</h3>
+    <h1 class="titulo">Dónde dormir</h1>
+    <p class="intro">Para un mes de turismo, ahorrando y con 3 días de congreso al norte.</p>
+    <h2 class="h2">Comparar zonas</h2>
+    ${comparar()}
+    <article class="card dest"><div class="cuerpo"><span class="chip">Si te quedas un mes</span>${dato("Plan sugerido por guías", M.planMes)}</div></article>
+    <h2 class="h2">Zonas y hoteles</h2><p class="intro">Toca una zona para ver su ficha, los hoteles que citan las guías y sus enlaces.</p>
+    ${M.zonas.map((z) => `<details class="acc zona"><summary><span>${esc(z.nombre)} <small class="rol">${esc(z.rol)}</small></span></summary><div class="acc-c">
       <p>${esc(z.que)}</p>${z.ojo ? `<div class="aviso">${esc(z.ojo)}</div>` : ""}
+      ${hoteles(z)}
       <p class="fuente">Fuente: ${esc(z.fuente)} · ${esc(M.fecha)} ${tag("por confirmar")}</p>
-      <p class="fuente">Precio de alojamiento en esta zona: no disponible.</p>
       <div class="acciones"><a class="btn suave chico" href="${gmq(z.q)}" target="_blank" rel="noopener noreferrer">Ver en Google Maps<span class="sr"> ${esc(z.nombre)}</span></a>
-        <a class="btn suave chico" href="#miami-mapa" data-act="m-ver-zona" data-id="${z.id}">Ubicar en el mapa<span class="sr"> ${esc(z.nombre)}</span></a>${favBtn(z.id, z.nombre)}</div></div></article>`).join("")}`;
+        <a class="btn suave chico" href="#miami-mapa" data-act="m-ver-zona" data-id="${z.id}">Ubicar en el mapa<span class="sr"> ${esc(z.nombre)}</span></a>${favBtn(z.id, z.nombre)}</div></div></details>`).join("")}
+    <p class="fuente">${esc(M.precioHotel.valor)} ${tag(M.precioHotel.estado)} · ${esc(M.fecha)}</p>
+    <h2 class="h2">Dónde buscar un Airbnb</h2>
+    ${acc("Plataformas", M.plataformas.map((p) => `<div class="dato"><b>${esc(p.nombre)}</b>${linkify(p.nota)}
+        ${p.url ? `<a class="btn suave chico" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Abrir ${esc(p.nombre)}</a>` : ""}</div>`).join("") + dato("¿Cuál es la mejor?", M.sinRanking))}
+    ${acc("Reglas de alquiler en Miami", M.reglas.map((r, i) => dato("Regla " + (i + 1), r)).join("") + '<p class="fuente">Las reglas cambian. Confirma en las páginas oficiales antes de reservar.</p>')}
+    ${acc("Antes de reservar un Airbnb", `<ol class="pasos">${M.antesDeReservar.map((t) => `<li>${esc(t)}</li>`).join("")}</ol><p class="fuente">Son consejos de precaución generales, no datos de un anuncio concreto.</p>`)}`;
   I.actos["m-ver-zona"] = (el) => { st.zona = el.dataset.id; };
 
   /* ---------- Mapa ilustrativo ---------- */
@@ -123,7 +140,7 @@
     const p = plan(), n = noches(p);
     const choque = M.eventos.filter((e) => p.llegada && p.salida && (e.dias ? e.dias.some((x) => x >= p.llegada && x <= p.salida) : p.llegada <= e.hasta && p.salida >= e.desde));
     const falta = p.llegada ? Math.ceil((new Date(p.llegada + "T12:00:00") - new Date()) / 864e5) : null;
-    return `<h1 class="titulo">Mis fechas</h1>
+    return `<h2 class="h2">Mis fechas</h2>
       <p class="intro">Elige tu estancia entre el 1 de febrero y el 31 de marzo de 2027.</p>
       <section class="card"><div class="cuerpo"><form data-form="m-fechas" class="form en-linea">
         ${campo({ id: "mf-lleg", name: "llegada", type: "date", label: "Llegada", req: true, min: M.viaje.desde, max: M.viaje.hasta, val: p.llegada })}
@@ -132,7 +149,7 @@
         <p class="fuente" id="mf-msg" role="status">${esc(st.msg)}</p>
         ${n > 0 ? `<p><b>${n} noche${n === 1 ? "" : "s"}</b>, del ${esc(fechaTxt(p.llegada))} al ${esc(fechaTxt(p.salida))}.${falta !== null && falta > 0 ? ` Faltan ${falta} días para la llegada.` : ""}</p>` : ""}
         ${choque.map((e) => `<div class="aviso">Tu estancia coincide con: ${esc(e.nombre)}. Confirma la fecha oficial y reserva con tiempo. ${tag("por confirmar")}</div>`).join("")}</div></section>
-      <div class="leyenda-cal" aria-hidden="true"><span><b class="k est">1</b> Tu estancia</span><span><b class="k ev">◆</b> Evento: Miami Open (14–28 mar, sujeto a cambio) y Viernes Culturales (19 feb y 19 mar, por confirmar)</span></div>
+      <div class="leyenda-cal" aria-hidden="true"><span><b class="k est">1</b> Tu estancia</span><span><b class="k ev">◆</b> Evento: congreso AMWC (13–15 feb, por confirmar), Miami Open (14–28 mar, sujeto a cambio) y Viernes Culturales (19 feb y 19 mar, por confirmar)</span></div>
       ${mes(2027, 1, p)}${mes(2027, 2, p)}
       <h2 class="h2">Pendientes antes de viajar</h2>
       <section class="card"><div class="cuerpo"><ul class="items">${p.tareas.map((t) => `
@@ -175,7 +192,7 @@
   };
   const explorar = () => {
     const noches = (() => { const p = plan(); return p.llegada && p.salida ? Math.round((new Date(p.salida) - new Date(p.llegada)) / 864e5) : 0; })();
-    const consejo = !noches ? "Guarda tus fechas en Fechas para ver una sugerencia según tus noches."
+    const consejo = !noches ? "Guarda tus fechas en Mi viaje para ver una sugerencia según tus noches."
       : noches <= 4 ? `Con ${noches} noches conviene una sola base y pocas salidas: Miami es grande y los traslados te quitan tiempo.`
       : noches <= 9 ? `Con ${noches} noches sirve una base y una o dos salidas (por ejemplo Everglades o Key Biscayne).`
       : `Con ${noches} noches podrías repartir el viaje entre dos bases (por ejemplo, playa y ciudad).`;
@@ -209,7 +226,7 @@
   /* ---------- Favoritos propios ---------- */
   const favoritos = () => {
     const zs = favs().map(zona).filter(Boolean), ws = favs().map((id) => M.wow.find((w) => w.id === id)).filter(Boolean);
-    return `<h1 class="titulo">Favoritos de Miami</h1><p class="intro">Zonas y cosas wow que guardaste. Solo en este navegador y separadas de las del resto de la app.</p>
+    return `<h2 class="h2">Guardados</h2><p class="intro">Zonas y cosas wow que guardaste. Solo en este navegador y separadas de las del resto de la app.</p>
       ${zs.length ? zs.map((z) => `<article class="card"><div class="cuerpo"><span class="chip">${esc(z.rol)}</span><h3>${esc(z.nombre)}</h3><p>${esc(z.que)}</p>
         <div class="acciones"><a class="btn suave chico" href="${gmq(z.q)}" target="_blank" rel="noopener noreferrer">Ver en Google Maps<span class="sr"> ${esc(z.nombre)}</span></a>${favBtn(z.id, z.nombre)}</div></div></article>`).join("")
         : ""}
@@ -218,15 +235,21 @@
       ${zs.length || ws.length ? "" : '<p class="vacio">Aún no guardas nada. Toca «♡ Guardar» en Dormir, Explorar o el Mapa.</p>'}`;
   };
 
+  const congreso = () => { const c = M.congreso; return `<article class="card dest"><div class="cuerpo"><span class="chip">Congreso</span><h2 class="h2">AMWC Americas 2027</h2>
+      ${dato("Fechas", c.fechas)}${dato("Sede", c.sede)}${dato("Hotel oficial", c.hotel)}${dato("Habitaciones en la sede", c.habitaciones)}
+      <p class="fuente">Organizador según un listado: Informa. Tu madre ya está invitada por una empresa de Bolivia, así que esa empresa es la vía más rápida para confirmar todo.</p>
+      <h3 class="h3">Preguntas para la empresa que la invitó</h3><ul class="pasos">${c.preguntas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
+      <div class="acciones"><a class="btn suave chico" href="${gmq(M.sede.nombre + ", Aventura, FL")}" target="_blank" rel="noopener noreferrer">Ver sede en Google Maps</a></div></div></article>`; };
+  const viaje = () => `<h1 class="titulo">Mi viaje</h1><p class="intro">Congreso, fechas, pendientes y lo que guardaste.</p>${congreso()}${fechas()}${favoritos()}`;
+
   I.registrar({
     id: "miami", nombre: "Miami", icono: "☀", sinFavoritos: true,
     tabs: [
-      { id: "resumen", titulo: "Resumen", icono: "☀", render: resumen },
-      { id: "dormir", titulo: "Dormir", icono: "⌂", render: dormir },
-      { id: "explorar", titulo: "Explorar", icono: "✦", render: explorar },
-      { id: "mapa", titulo: "Mapa", icono: "⌖", render: mapa },
-      { id: "fechas", titulo: "Fechas", icono: "▦", render: fechas },
-      { id: "favoritos", titulo: "Favoritos", icono: "♥", render: favoritos }
+      { id: "resumen", titulo: "Inicio", icono: ICONOS.inicio, render: resumen },
+      { id: "dormir", titulo: "Dormir", icono: ICONOS.dormir, render: dormir },
+      { id: "explorar", titulo: "Explorar", icono: ICONOS.explorar, render: explorar },
+      { id: "mapa", titulo: "Mapa", icono: ICONOS.mapa, render: mapa },
+      { id: "viaje", titulo: "Mi viaje", icono: ICONOS.viaje, render: viaje }
     ]
   });
 })();

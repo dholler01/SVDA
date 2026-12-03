@@ -42,3 +42,9 @@ Funciones vistas en proyectos abiertos populares de planificación de viajes (TR
 - Zonas nuevas: Mid-Beach, North Beach, Coral Gables y Key Biscayne (ahora 10 zonas en Dormir y en el mapa ilustrativo).
 - Pestaña **Explorar**: selector de prioridades que sugiere 3 zonas (criterio nuestro según descripciones de guías, no reseñas), sección «¿Es muy grande Miami?» (distancias en línea recta calculadas, no tiempos de viaje; coordenadas de memoria, por confirmar) y 9 cosas wow con fuente, todas «por confirmar».
 - No se copian precios ni horarios. Los Viernes Culturales (3.er viernes) salen en el calendario como por confirmar.
+
+## Miami v2: rediseño, congreso y hoteles
+- Diseño: sistema visual generado con la skill UI UX Pro Max (nextlevelbuilder/ui-ux-pro-max-skill, MIT; consultada, no copiada): paleta cielo/mar con acento naranja, íconos SVG en vez de símbolos, portada con degradado, tarjetas con relieve, acordeones y movimiento que respeta `prefers-reduced-motion`. Barra inferior reducida a 5 pestañas: Inicio, Dormir, Explorar, Mapa y Mi viaje.
+- Congreso AMWC Americas 2027 (13–15 feb, JW Marriott Miami Turnberry, Aventura): por confirmar, con preguntas para la empresa que invita. No se encontró hotel oficial ni tarifa de grupo.
+- Dormir: comparación de zonas (turismo, ahorro, sin auto, km hasta la sede), plan para un mes, y hoteles que las guías citan como económicos, sin precios.
+- `ponytail` resultó ser una skill de código (modo «senior perezoso»), no de diseño; se aplicó solo como criterio: no agregar complejidad innecesaria.
