@@ -91,10 +91,15 @@
     if (!el) return;
     if (!window.L) { el.outerHTML = '<p class="sin-mapa">No se pudo cargar el mapa. La lista de lugares de abajo sigue disponible.</p>'; return; }
     mapa = L.map(el, { scrollWheelZoom: false }).setView([29.28, 30.35], 9);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    const capa = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 17,
       attribution: "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics y la comunidad GIS"
     }).addTo(mapa);
+    let avisado = false;
+    capa.on("tileerror", () => {
+      if (avisado) return; avisado = true;
+      el.insertAdjacentHTML("afterend", '<p class="aviso">No cargó la imagen satelital del mapa en este visor. Los puntos están en su posición; usa «Abrir en Google Maps» en cada ficha para ver el satélite.</p>');
+    });
     const glifo = { galeria: ["g", "◆"], pueblo: ["p", "⌂"], naturaleza: ["n", "▲"], oasis: ["o", "●"] };
     const pts = D.lugares.map((p) => {
       const [c, g] = glifo[p.tipo];
