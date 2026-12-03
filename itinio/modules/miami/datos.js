@@ -167,6 +167,25 @@
     },
     precioHotel: NA("No copiamos precios de hoteles: varían por fecha y por plataforma. Una plataforma muestra Casa Collins en unos US$141 por noche, sin fecha confirmada; no lo tomes como tarifa"),
 
+    /* ---- Apps y planes (lo que tomamos de otras apps de viaje) ---- */
+    apps: [
+      { nombre: "Uber y Lyft", nota: "El sitio oficial de turismo las recomienda como apps de transporte compartido." },
+      { nombre: "ParkMobile y PayByPhone", nota: "El mismo sitio las cita como las apps de estacionamiento más usadas, por si alquilas auto." },
+      { nombre: "GO Miami-Dade Transit", nota: "Para planear viajes en Metrorail, Metrobus y Metromover." },
+      { nombre: "Experience Miami Beach", nota: "App de información general de Miami Beach (iPhone y Android)." },
+      { nombre: "Wynwood Walls", nota: "App con recorridos de audio y novedades de los murales." }
+    ],
+    appsFuente: "Sitio oficial de turismo de Greater Miami & Miami Beach (página de apps). " + BUSQ,
+    trolebuses: D("El sitio oficial indica que hay trolebuses gratuitos en barrios como Coconut Grove, Little Haiti y Little Havana.", "por confirmar", "miamiandbeaches.com. " + BUSQ),
+    semanas: [
+      { t: "Semana 1: playa y Art Deco", x: "South Beach, Ocean Drive y los murales de Wynwood Walls." },
+      { t: "Semana 2: museos y barrios", x: "Museos (Frost Science, Rubell), Vizcaya, Little Havana y Coconut Grove." },
+      { t: "Semana 3: salidas de un día", x: "Everglades, Key Biscayne y, según una guía, Key West como excursión de un día." },
+      { t: "Semana 4: ritmo lento y comida", x: "Repetir lo que más te gustó, playas más tranquilas y los planes de comida." }
+    ],
+    semanasFuente: "Armado por nosotros a partir de guías de una semana en Miami (sitio oficial de turismo, Hello Tickets y blogs). Criterio nuestro, no un dato. " + BUSQ,
+    categorias: ["Vuelo", "Alojamiento", "Comida", "Transporte", "Entradas y tours", "Compras", "Otro"],
+
     /* ---- Explorar ---- */
     etiquetas: { congreso: "Cerca del congreso", playa: "Playa", noche: "Vida nocturna", arte: "Arte y arquitectura", cultura: "Cultura e historia", naturaleza: "Naturaleza y parques",
       tranquilo: "Ambiente tranquilo", caminar: "Caminar", sinauto: "Moverme sin auto", familia: "Ir en familia" },

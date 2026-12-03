@@ -32,7 +32,8 @@
   };
 
   /* ---------- plan propio ---------- */
-  const plan = () => leer("miami-plan", null) || { llegada: "", salida: "", notas: "", tareas: M.pendientes.map((t) => ({ id: uid(), texto: t, ok: false })) };
+  const plan = () => { const p = leer("miami-plan", null) || { llegada: "", salida: "", notas: "", tareas: M.pendientes.map((t) => ({ id: uid(), texto: t, ok: false })) };
+    p.items = p.items || []; p.gastos = p.gastos || []; p.personas = p.personas || 1; return p; };
   const mutPlan = (fn) => { const p = plan(); fn(p); guardar("miami-plan", p); };
   const noches = (p) => (p.llegada && p.salida ? Math.round((new Date(p.salida) - new Date(p.llegada)) / 864e5) : 0);
 
@@ -214,8 +215,15 @@
         ${z ? `<span class="chip">${esc(z.nombre)}</span>` : '<span class="chip">Fuera del centro</span>'}<h3>${esc(w.nombre)}</h3><p>${esc(w.texto)}</p>
         <p class="fuente">Fuente: ${esc(w.fuente)} · ${esc(M.fecha)} ${tag("por confirmar")}</p>
         <p class="fuente">Horarios y precios: no disponibles; confírmalos en el sitio oficial.</p>
-        <div class="acciones"><a class="btn suave chico" href="${gmq(w.nombre + ", Miami, FL")}" target="_blank" rel="noopener noreferrer">Buscar en Google Maps<span class="sr"> ${esc(w.nombre)}</span></a>${favBtn(w.id, w.nombre)}</div></div></article>`; }).join("")}
-      <article class="card"><div class="cuerpo">${dato("Viernes Culturales", M.eventoViernes)}</div></article>`;
+        <div class="acciones"><a class="btn suave chico" href="${gmq(w.nombre + ", Miami, FL")}" target="_blank" rel="noopener noreferrer">Buscar en Google Maps<span class="sr"> ${esc(w.nombre)}</span></a>${favBtn(w.id, w.nombre)}<a class="btn suave chico" href="#miami-viaje" data-act="m-agregar" data-nombre="${esc(w.nombre)}">Agregar al itinerario<span class="sr"> ${esc(w.nombre)}</span></a></div></div></article>`; }).join("")}
+      <article class="card"><div class="cuerpo">${dato("Viernes Culturales", M.eventoViernes)}</div></article>
+      <h2 class="h2">Ideas para un mes</h2>
+      <article class="card"><div class="cuerpo"><ol class="pasos">${M.semanas.map((w) => `<li><b>${esc(w.t)}.</b> ${esc(w.x)}</li>`).join("")}</ol>
+        <p class="fuente">${esc(M.semanasFuente)} ${tag("por confirmar")}</p></div></article>
+      <h2 class="h2">Apps útiles en Miami</h2>
+      <article class="card"><div class="cuerpo"><ul class="hlist">${M.apps.map((a) => `<li><b>${esc(a.nombre)}.</b> ${esc(a.nota)}</li>`).join("")}</ul>
+        <p class="fuente">Fuente: ${esc(M.appsFuente)} ${tag("por confirmar")}</p>${dato("Trolebuses gratuitos", M.trolebuses)}
+        <p class="fuente">Los datos de la app funcionan sin internet, pero el mapa satelital y los enlaces de Google Maps sí necesitan conexión.</p></div></article>`;
   };
   document.addEventListener("change", (e) => {
     const t = e.target, a = t.dataset && t.dataset.actChange;
@@ -235,15 +243,53 @@
       ${zs.length || ws.length ? "" : '<p class="vacio">Aún no guardas nada. Toca «♡ Guardar» en Dormir, Explorar o el Mapa.</p>'}`;
   };
 
+  /* ---------- Itinerario por día y presupuesto (ideas tomadas de Wanderlog, Stippl y otras apps) ---------- */
+  st.pre = "";
+  const dinero = (n) => "US$ " + n.toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const itinerario = () => { const p = plan(), dias = [...new Set(p.items.map((i) => i.dia))].sort(), val = st.pre; st.pre = "";
+    return `<h2 class="h2">Mi itinerario</h2><p class="intro">Agrega lugares a cada día. Tú decides: la app no inventa horarios ni precios.</p>
+    <section class="card"><div class="cuerpo"><form data-form="m-item" class="form">
+      <div class="campo"><label for="mi-n">Lugar o plan</label><input id="mi-n" name="nombre" list="mi-lista" required maxlength="80" value="${esc(val)}" placeholder="Por ejemplo, Wynwood Walls"><datalist id="mi-lista">${M.wow.map((w) => `<option value="${esc(w.nombre)}">`).join("")}</datalist></div>
+      <div class="en-linea">${campo({ id: "mi-d", name: "dia", type: "date", label: "Día", req: true, min: M.viaje.desde, max: M.viaje.hasta, val: p.llegada })}${campo({ id: "mi-h", name: "hora", type: "time", label: "Hora (opcional)" })}</div>
+      <button class="btn" type="submit">Agregar al día</button></form>
+      <p class="fuente" id="mi-msg" role="status"></p>
+      ${dias.length ? dias.map((d) => `<h3 class="h3">${esc(fechaTxt(d))}</h3><ul class="items">${p.items.filter((i) => i.dia === d).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")).map((i) => `<li class="fila"><span><b>${esc(i.hora || "Sin hora")}</b> ${esc(i.nombre)}</span>
+        <span class="acciones"><a class="btn suave chico" href="${gmq(i.nombre + ", Miami, FL")}" target="_blank" rel="noopener noreferrer">Mapa<span class="sr"> ${esc(i.nombre)}</span></a>
+        <button class="btn suave chico" data-act="m-item-quitar" data-id="${i.id}">Quitar<span class="sr"> ${esc(i.nombre)}</span></button></span></li>`).join("")}</ul>`).join("")
+        : '<p class="vacio">Aún no hay planes. Agrega el primero arriba o usa «Agregar al itinerario» en Explorar.</p>'}</div></section>`; };
+  const presupuesto = () => { const p = plan(), tot = p.gastos.reduce((a, g) => a + g.monto, 0), pag = p.gastos.filter((g) => g.pagado).reduce((a, g) => a + g.monto, 0);
+    const porCat = M.categorias.map((c) => ({ c, t: p.gastos.filter((g) => g.cat === c).reduce((a, g) => a + g.monto, 0) })).filter((x) => x.t > 0);
+    return `<h2 class="h2">Mi presupuesto</h2><p class="intro">Los montos los pones tú, en dólares. La app no sugiere precios.</p>
+    <section class="card"><div class="cuerpo"><form data-form="m-gasto" class="form">
+      ${campo({ id: "mg-c", name: "concepto", label: "Concepto", req: true })}
+      <div class="en-linea"><div class="campo"><label for="mg-k">Categoría</label><select id="mg-k" name="cat">${M.categorias.map((c) => `<option>${esc(c)}</option>`).join("")}</select></div>
+      ${campo({ id: "mg-m", name: "monto", type: "number", label: "Monto (US$)", req: true, min: 0, paso: "0.01" })}</div>
+      <button class="btn" type="submit">Agregar gasto</button></form>
+      ${p.gastos.length ? `<ul class="items">${p.gastos.map((g) => `<li class="fila"><label class="chk"><input type="checkbox" data-act="m-gasto-pago" data-id="${g.id}" ${g.pagado ? "checked" : ""}><span>${esc(g.concepto)} · ${esc(g.cat)} · ${esc(dinero(g.monto))}${g.pagado ? " (pagado)" : ""}</span></label>
+        <button class="btn suave chico" data-act="m-gasto-quitar" data-id="${g.id}">Quitar<span class="sr"> ${esc(g.concepto)}</span></button></li>`).join("")}</ul>
+        <dl class="tot"><div><dt>Total</dt><dd>${esc(dinero(tot))}</dd></div><div><dt>Pagado</dt><dd>${esc(dinero(pag))}</dd></div><div><dt>Por pagar</dt><dd>${esc(dinero(tot - pag))}</dd></div><div><dt>Por persona</dt><dd>${esc(dinero(tot / p.personas))}</dd></div></dl>
+        ${porCat.length ? `<p class="fuente">Por categoría: ${porCat.map((x) => esc(x.c) + " " + esc(dinero(x.t))).join(" · ")}</p>` : ""}`
+        : '<p class="vacio">Aún no hay gastos. Anota vuelo, alojamiento y lo que vayas sabiendo.</p>'}
+      <form data-form="m-personas" class="form en-linea">${campo({ id: "mg-p", name: "personas", type: "number", label: "Personas que dividen el gasto", req: true, min: 1, val: p.personas })}<button class="btn suave" type="submit">Guardar</button></form></div></section>`; };
+  I.forms["m-item"] = (f, fd) => { const n = String(fd.get("nombre")).trim(); if (!n) return;
+    mutPlan((p) => p.items.push({ id: uid(), nombre: n, dia: String(fd.get("dia")), hora: String(fd.get("hora") || "") })); I.refrescar("mi-n"); };
+  I.forms["m-gasto"] = (f, fd) => { const m = Number(fd.get("monto")); if (!(m >= 0)) return;
+    mutPlan((p) => p.gastos.push({ id: uid(), concepto: String(fd.get("concepto")).trim(), cat: String(fd.get("cat")), monto: m, pagado: false })); I.refrescar("mg-c"); };
+  I.forms["m-personas"] = (f, fd) => { mutPlan((p) => { p.personas = Math.max(1, Math.floor(Number(fd.get("personas")) || 1)); }); I.refrescar("mg-p"); };
+  I.actos["m-item-quitar"] = (el) => { mutPlan((p) => { p.items = p.items.filter((x) => x.id !== el.dataset.id); }); I.refrescar(); };
+  I.actos["m-gasto-quitar"] = (el) => { mutPlan((p) => { p.gastos = p.gastos.filter((x) => x.id !== el.dataset.id); }); I.refrescar(); };
+  I.actos["m-gasto-pago"] = (el) => { mutPlan((p) => { const g = p.gastos.find((x) => x.id === el.dataset.id); if (g) g.pagado = el.checked; }); I.refrescar(); };
+  I.actos["m-agregar"] = (el) => { st.pre = el.dataset.nombre || ""; };
+
   const congreso = () => { const c = M.congreso; return `<article class="card dest"><div class="cuerpo"><span class="chip">Congreso</span><h2 class="h2">AMWC Americas 2027</h2>
       ${dato("Fechas", c.fechas)}${dato("Sede", c.sede)}${dato("Hotel oficial", c.hotel)}${dato("Habitaciones en la sede", c.habitaciones)}
       <p class="fuente">Organizador según un listado: Informa. Tu madre ya está invitada por una empresa de Bolivia, así que esa empresa es la vía más rápida para confirmar todo.</p>
       <h3 class="h3">Preguntas para la empresa que la invitó</h3><ul class="pasos">${c.preguntas.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>
       <div class="acciones"><a class="btn suave chico" href="${gmq(M.sede.nombre + ", Aventura, FL")}" target="_blank" rel="noopener noreferrer">Ver sede en Google Maps</a></div></div></article>`; };
-  const viaje = () => `<h1 class="titulo">Mi viaje</h1><p class="intro">Congreso, fechas, pendientes y lo que guardaste.</p>${congreso()}${fechas()}${favoritos()}`;
+  const viaje = () => `<h1 class="titulo">Mi viaje</h1><p class="intro">Congreso, itinerario, presupuesto, fechas y lo que guardaste.</p>${congreso()}${itinerario()}${presupuesto()}${fechas()}${favoritos()}`;
 
   I.registrar({
-    id: "miami", nombre: "Miami", icono: "☀", sinFavoritos: true,
+    id: "miami", nombre: "Miami", icono: "☀", grupo: "miami", sinFavoritos: true,
     tabs: [
       { id: "resumen", titulo: "Inicio", icono: ICONOS.inicio, render: resumen },
       { id: "dormir", titulo: "Dormir", icono: ICONOS.dormir, render: dormir },

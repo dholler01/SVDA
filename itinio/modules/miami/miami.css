@@ -100,3 +100,25 @@ body[data-grupo="miami"] .btn{border-radius:99px}
 .dist th,.dist td{text-align:left;padding:8px 6px;border-top:1px solid var(--linea)}
 .dist td{white-space:nowrap;font-weight:700}
 .dist thead th{font-size:13px;color:var(--tinta-2);border-top:0}
+.tot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tot div{background:var(--arena);border:1px solid var(--linea);border-radius:14px;padding:8px 12px}
+.tot dt{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--tinta-2)}.tot dd{margin:0;font-weight:800;font-size:18px}
+.en-linea{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.en-linea .campo{flex:1 1 140px}
+
+/* Formularios y listas (copiados del módulo Viajar para que Miami funcione sola) */
+body[data-grupo="miami"] listas y resumen de presupuesto. */
+.form{display:grid;gap:12px;margin-top:12px}
+body[data-grupo="miami"] .form.en-linea{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end}
+body[data-grupo="miami"] .campo{display:grid;gap:4px;min-width:0}
+body[data-grupo="miami"] .campo label{font-size:14px;font-weight:600;color:var(--tinta)}
+body[data-grupo="miami"] .campo input,body[data-grupo="miami"] .campo select,body[data-grupo="miami"] .campo textarea{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;
+  border:1.5px solid var(--tinta-2);background:var(--arena);color:var(--tinta);font:16px system-ui}
+body[data-grupo="miami"] .campo textarea{min-height:88px}
+body[data-grupo="miami"] .campo input:focus-visible,body[data-grupo="miami"] .campo select:focus-visible,body[data-grupo="miami"] .campo textarea:focus-visible{outline:3px solid var(--duna);outline-offset:2px}
+body[data-grupo="miami"] .items{list-style:none;padding:0;margin:8px 0}
+body[data-grupo="miami"] .fila{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--linea);min-width:0}
+body[data-grupo="miami"] .fila>span,body[data-grupo="miami"] .chk{min-width:0;overflow-wrap:anywhere}
+body[data-grupo="miami"] .chk{display:flex;align-items:center;gap:10px;min-height:44px;flex:1}
+body[data-grupo="miami"] .chk input{width:24px;height:24px;accent-color:var(--btn);flex:none}
+body[data-grupo="miami"] .btn.chico{min-height:44px;padding:0 12px;font-size:14px}
+body[data-grupo="miami"] .btn[disabled]{opacity:.5;cursor:not-allowed}

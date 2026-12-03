@@ -48,3 +48,10 @@ Funciones vistas en proyectos abiertos populares de planificación de viajes (TR
 - Congreso AMWC Americas 2027 (13–15 feb, JW Marriott Miami Turnberry, Aventura): por confirmar, con preguntas para la empresa que invita. No se encontró hotel oficial ni tarifa de grupo.
 - Dormir: comparación de zonas (turismo, ahorro, sin auto, km hasta la sede), plan para un mes, y hoteles que las guías citan como económicos, sin precios.
 - `ponytail` resultó ser una skill de código (modo «senior perezoso»), no de diseño; se aplicó solo como criterio: no agregar complejidad innecesaria.
+
+## Miami v3: lo mejor de otras apps de viaje
+Investigación (≈10 búsquedas web, ~150 resultados vistos como títulos y resúmenes; no se leyeron 100 páginas completas): Wanderlog, TripIt, Tripsy, Polarsteps, Roadtrippers, Stippl, TripMapper, apps oficiales de turismo de Miami y encuestas de usuarios. Casi todo es contenido de las propias apps o de blogs comerciales, así que se tomó como orientación.
+Lo incorporado (Mi viaje): **itinerario por día** (lugar + día + hora, con enlace a mapas), **presupuesto** con montos del usuario (total, pagado, por pagar, por persona), pendientes, fechas y notas; (Explorar): «Agregar al itinerario», ideas por semana para un mes y apps útiles (fuente oficial).
+No incorporado a propósito: reservas, precios, IA que inventa itinerarios y mapas sin conexión (requerirían datos o servicios que no verificamos).
+- Miami es ahora la parte principal (se abre primero); Desiertos queda en segundo plano.
+- Skills: `find-skills` (vercel-labs/skills) se descargó y se usó, pero `npx skills find` no devolvió resultados para ninguna palabra relacionada con viajes o diseño.

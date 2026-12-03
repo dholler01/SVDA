@@ -69,11 +69,11 @@
   I.registrar = (m) => { I.modulos[m.id] = m; I.orden.push(m.id); };
   const tabsDe = (m) => (m.sinFavoritos ? m.tabs : [...m.tabs, favTab]);
   /* Partes de la app: Itinio.grupos = [{ id, nombre, icono, modulos:[ids] }] (opcional). Cada parte tiene su tema. */
-  const grupoDe = (modId) => (I.grupos || []).find((g) => g.modulos.includes(modId)) || { id: "app", modulos: I.orden };
+  const grupoDe = (modId) => (I.grupos || []).find((g) => g.modulos.includes(modId)) || { id: (I.modulos[modId] && I.modulos[modId].grupo) || "app", modulos: I.orden };
   I.ruta = () => {
     const h = (location.hash || "").slice(1), i = h.indexOf("-");
     const m = i < 0 ? h : h.slice(0, i);
-    return I.modulos[m] ? { mod: m, tab: i < 0 ? "" : h.slice(i + 1) } : { mod: I.orden[0], tab: "" };
+    return I.modulos[m] ? { mod: m, tab: i < 0 ? "" : h.slice(i + 1) } : { mod: I.modulos[I.inicio] ? I.inicio : I.orden[0], tab: "" };
   };
 
   let moverFoco = false;
