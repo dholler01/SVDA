@@ -37,3 +37,8 @@ Cada dato tiene valor, estado (verificado / por confirmar / no disponible), fuen
 
 ## Inspiración
 Funciones vistas en proyectos abiertos populares de planificación de viajes (TREK, AdventureLog, itskovacs/trip). Solo como idea: no se copió código. TREK y AdventureLog usan licencias copyleft (AGPL-3.0 y GPL-3.0).
+
+## Miami: Explorar (zonas, tamaño, cosas wow)
+- Zonas nuevas: Mid-Beach, North Beach, Coral Gables y Key Biscayne (ahora 10 zonas en Dormir y en el mapa ilustrativo).
+- Pestaña **Explorar**: selector de prioridades que sugiere 3 zonas (criterio nuestro según descripciones de guías, no reseñas), sección «¿Es muy grande Miami?» (distancias en línea recta calculadas, no tiempos de viaje; coordenadas de memoria, por confirmar) y 9 cosas wow con fuente, todas «por confirmar».
+- No se copian precios ni horarios. Los Viernes Culturales (3.er viernes) salen en el calendario como por confirmar.

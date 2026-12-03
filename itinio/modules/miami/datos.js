@@ -50,36 +50,64 @@
       "Guarda capturas del anuncio y de la confirmación."
     ],
     zonas: [
-      { id: "z-southbeach", nombre: "South Beach", rol: "Playa y ambiente",
-        que: "Las guías la describen como la zona de playa para visitantes, con arena blanca, agua clara y arquitectura Art Deco.",
+      { id: "z-southbeach", nombre: "South Beach", rol: "Playa y noche", lat: 25.7826, lng: -80.1341,
+        que: "Las guías la describen como la zona de playa y de vida nocturna (bares, restaurantes, clubes), con arena blanca, agua clara y arquitectura Art Deco. Varias la recomiendan para quien visita por primera vez; también la señalan como la más cara y concurrida de Miami Beach.",
         ojo: "Miami Beach tiene reglas propias para alquileres de corta estancia: verifica el permiso antes de reservar.",
-        q: "South Beach, Miami Beach, FL", fuente: "Guías de viaje (Lonely Planet, Time Out, Expedia). " + BUSQ },
-      { id: "z-brickell", nombre: "Brickell", rol: "Distrito financiero",
+        tags: ["playa", "noche", "arte", "caminar"], mov: "Una nota del Miami Herald la cita como zona caminable.",
+        q: "South Beach, Miami Beach, FL", fuente: "Guías de viaje (Lonely Planet, Time Out, Rough Guides, Nomadic Matt). " + BUSQ },
+      { id: "z-midbeach", nombre: "Mid-Beach", rol: "Resorts y calma", lat: 25.812, lng: -80.123,
+        que: "Zona intermedia de Miami Beach: ambiente algo más tranquilo y adulto que South Beach, con resorts de lujo. Una guía advierte que se camina menos que en South Beach.",
+        ojo: "Miami Beach tiene reglas propias para alquileres de corta estancia: verifica el permiso antes de reservar.",
+        tags: ["playa", "tranquilo"], mov: "Menos caminable que South Beach, según una guía.",
+        q: "Mid-Beach, Miami Beach, FL", fuente: "Rough Guides, Nomadic Matt y otras guías. " + BUSQ },
+      { id: "z-northbeach", nombre: "North Beach", rol: "Tranquila y familiar", lat: 25.85, lng: -80.119,
+        que: "La más tranquila de Miami Beach según las guías. Suele citarse para familias y para quien busca ahorrar. Queda más lejos de la vida nocturna y tiene menos opciones para comer.",
+        ojo: "Miami Beach tiene reglas propias para alquileres de corta estancia: verifica el permiso antes de reservar.",
+        tags: ["playa", "tranquilo", "familia"], mov: "Más alejada de la zona de ambiente, según las guías.",
+        q: "North Beach, Miami Beach, FL", fuente: "Guías de viaje (Nomadic Matt, Hertz y otras). " + BUSQ },
+      { id: "z-brickell", nombre: "Brickell", rol: "Distrito financiero", lat: 25.7617, lng: -80.1918,
         que: "Zona de oficinas y edificios altos. Las guías mencionan que el Metrorail y el Metromover facilitan moverse.",
-        ojo: "", q: "Brickell, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
-      { id: "z-wynwood", nombre: "Wynwood", rol: "Arte callejero",
+        ojo: "", tags: ["sinauto"], mov: "Metrorail y Metromover (el Metromover es gratuito según una guía).",
+        q: "Brickell, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
+      { id: "z-downtown", nombre: "Downtown", rol: "Centro", lat: 25.7743, lng: -80.1937,
+        que: "Centro de la ciudad. Una guía indica que el Metromover, que recorre el centro y Brickell, es gratuito.",
+        ojo: "", tags: ["sinauto"], mov: "Metromover gratuito, según una guía.",
+        q: "Downtown Miami, FL", fuente: "Una guía de viaje. " + BUSQ },
+      { id: "z-wynwood", nombre: "Wynwood", rol: "Arte callejero", lat: 25.801, lng: -80.199,
         que: "Barrio de arte con galerías, murales y un Art Walk mensual según las guías.",
-        ojo: "", q: "Wynwood, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
-      { id: "z-havana", nombre: "Little Havana", rol: "Cultura cubana",
-        que: "Centro de la cultura cubana en Miami, con el Domino Park. Una guía lo recomienda para medio día de paseo.",
-        ojo: "", q: "Little Havana, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
-      { id: "z-grove", nombre: "Coconut Grove", rol: "Marina y parques",
-        que: "Se describe como el barrio más antiguo de Miami, con puerto deportivo y zonas verdes. Es compacto y se recorre a pie.",
-        ojo: "", q: "Coconut Grove, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
-      { id: "z-downtown", nombre: "Downtown", rol: "Centro",
-        que: "Centro de la ciudad. Una guía indica que el Metromover es gratuito.",
-        ojo: "", q: "Downtown Miami, FL", fuente: "Una guía de viaje. " + BUSQ }
+        ojo: "", tags: ["arte"], mov: "",
+        q: "Wynwood, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
+      { id: "z-havana", nombre: "Little Havana", rol: "Cultura cubana", lat: 25.7656, lng: -80.2196,
+        que: "Centro de la cultura cubana en Miami, con el Domino Park. Una guía lo recomienda para medio día de paseo y menciona un trolley gratuito.",
+        ojo: "", tags: ["cultura"], mov: "Trolley gratuito mencionado por el sitio de turismo de Miami.",
+        q: "Little Havana, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
+      { id: "z-grove", nombre: "Coconut Grove", rol: "Marina y parques", lat: 25.727, lng: -80.242,
+        que: "Se describe como el barrio más antiguo de Miami, con puerto deportivo y zonas verdes. Es compacto y se recorre a pie. Una guía sugiere sus playas y su ritmo para quien quiere ir más despacio.",
+        ojo: "", tags: ["caminar", "tranquilo", "naturaleza"], mov: "El Metrorail no llega a Coconut Grove, según una guía; hay un trolley gratuito.",
+        q: "Coconut Grove, Miami, FL", fuente: "Guías de viaje. " + BUSQ },
+      { id: "z-gables", nombre: "Coral Gables", rol: "Historia y piscina", lat: 25.7215, lng: -80.2684,
+        que: "Barrio con la Venetian Pool y el hotel Biltmore (construido en 1926). Una nota del Miami Herald lo cita, junto con South Beach, entre las zonas caminables. Desde aquí se llega en auto a Key Biscayne y Miami Beach.",
+        ojo: "", tags: ["caminar", "cultura", "naturaleza", "familia"], mov: "Caminable en su centro; para ir a otras zonas, auto o transporte compartido.",
+        q: "Coral Gables, FL", fuente: "Sitio oficial de turismo de Miami, Visit Florida y una guía de AAA. " + BUSQ },
+      { id: "z-keybiscayne", nombre: "Key Biscayne", rol: "Isla y parque", lat: 25.6937, lng: -80.1628,
+        que: "Isla al sureste con playas y el parque estatal Bill Baggs Cape Florida, con senderos para bici y un faro (el edificio más antiguo de Miami-Dade, según una nota). Se menciona como plan de ritmo lento.",
+        ojo: "", tags: ["playa", "naturaleza", "tranquilo"], mov: "Accesible en auto desde Coral Gables, según Visit Florida.",
+        q: "Key Biscayne, FL", fuente: "Visit Florida, el sitio oficial del parque y guías. " + BUSQ }
     ],
 
     /* ---- Mapa ilustrativo (ficticio): posiciones relativas, no a escala ---- */
     mapa: [
       { id: "z-aeropuerto", nombre: "Aeropuerto (MIA)", x: 24, y: 120, w: 110, h: 34, tipo: "aero" },
       { id: "z-wynwood", x: 140, y: 70, w: 96, h: 34 },
+      { id: "z-northbeach", x: 262, y: 62, w: 128, h: 34 },
       { id: "z-downtown", x: 150, y: 160, w: 96, h: 34 },
+      { id: "z-midbeach", x: 268, y: 150, w: 120, h: 34 },
       { id: "z-havana", x: 22, y: 215, w: 112, h: 34 },
       { id: "z-brickell", x: 150, y: 250, w: 96, h: 34 },
+      { id: "z-southbeach", x: 268, y: 238, w: 120, h: 34 },
+      { id: "z-gables", x: 22, y: 300, w: 112, h: 34 },
       { id: "z-grove", x: 112, y: 345, w: 120, h: 34 },
-      { id: "z-southbeach", x: 268, y: 235, w: 120, h: 34 }
+      { id: "z-keybiscayne", x: 262, y: 340, w: 128, h: 34 }
     ],
     aviso_mapa: "Mapa ilustrativo, ficticio: ubica las zonas unas respecto a otras. No está a escala, no mide distancias y no sirve para navegar. Para ruta real usa Google Maps.",
 
@@ -94,7 +122,33 @@
       "Confirmar las fechas de los eventos de marzo"
     ],
     eventos: [
-      { id: "ev-open", nombre: "Miami Open (fechas sujetas a cambio)", desde: "2027-03-14", hasta: "2027-03-28" }
+      { id: "ev-open", nombre: "Miami Open (fechas sujetas a cambio)", desde: "2027-03-14", hasta: "2027-03-28" },
+      { id: "ev-viernes", nombre: "Viernes Culturales en Little Havana (tercer viernes, según una guía)", dias: ["2027-02-19", "2027-03-19"] }
+    ],
+    eventoViernes: D("Una guía menciona el festival gratuito Viernes Culturales, el tercer viernes de cada mes, en Little Havana. En 2027 serían el 19 de febrero y el 19 de marzo. Confirmar horario y si sigue vigente.", "por confirmar", BUSQ),
+
+    /* ---- Explorar ---- */
+    etiquetas: { playa: "Playa", noche: "Vida nocturna", arte: "Arte y arquitectura", cultura: "Cultura e historia", naturaleza: "Naturaleza y parques",
+      tranquilo: "Ambiente tranquilo", caminar: "Caminar", sinauto: "Moverme sin auto", familia: "Ir en familia" },
+    avisoReco: "Orientación basada en lo que dicen las guías de cada zona. Es un criterio nuestro: no son reseñas, y no incluye precios, seguridad ni disponibilidad.",
+    tamano: D("Una fuente indica que hay poco más de 25 millas (unos 40 km) entre el borde de los Everglades y el océano Atlántico. No encontramos cifras oficiales del área de la ciudad.", "por confirmar", BUSQ),
+    autoSi: D("Las fuentes no coinciden: una dice que para explorar Miami a fondo se necesita auto; otra, que quien se queda en Miami, Miami Beach o el centro puede armar el viaje con transporte público, transporte compartido y quizá un auto alquilado para una o dos salidas.", "por confirmar", BUSQ + " (Miami New Times, Smarter Travel y otras)"),
+    transporteLimites: D("Una guía señala que el Metrorail no llega a Miami Beach, Coconut Grove ni al Hard Rock Stadium (sede del Miami Open). El Metromover recorre el centro y Brickell.", "por confirmar", "Time Out y otras guías. " + BUSQ),
+    puntosExtra: [
+      { id: "x-mia", nombre: "Aeropuerto de Miami (MIA)", lat: 25.7959, lng: -80.287 },
+      { id: "x-stadium", nombre: "Hard Rock Stadium (Miami Open)", lat: 25.958, lng: -80.2389 }
+    ],
+    coordsEstado: D("Coordenadas de referencia de cada zona escritas de memoria; las distancias son en línea recta y no son tiempos de viaje.", "por confirmar", "Sin fuente: calculado por la app"),
+    wow: [
+      { id: "w-walls", nombre: "Wynwood Walls", zona: "z-wynwood", texto: "Museo al aire libre de murales pintados con aerosol por artistas conocidos del arte callejero.", fuente: "Guías (Lonely Planet, Expedia, Time Out). " + BUSQ },
+      { id: "w-deco", nombre: "Distrito Art Deco y Ocean Drive", zona: "z-southbeach", texto: "Se cita como una de las mayores colecciones de arquitectura Art Deco del mundo. Una forma común de verlo es un recorrido guiado a pie o en bici.", fuente: "Guías de viaje. " + BUSQ },
+      { id: "w-vizcaya", nombre: "Vizcaya Museum and Gardens", zona: "z-grove", texto: "Recomendado por su historia y arquitectura. La zona exacta (cerca de Coconut Grove) falta confirmarla.", fuente: "Guías de viaje. " + BUSQ },
+      { id: "w-venetian", nombre: "Venetian Pool", zona: "z-gables", texto: "Piscina histórica en Coral Gables, descrita como plan familiar.", fuente: "Sitio oficial de turismo de Miami y Visit Florida. " + BUSQ },
+      { id: "w-biltmore", nombre: "Hotel Biltmore", zona: "z-gables", texto: "Construido en 1926. Se describe como una experiencia de lujo con una piscina inmensa; una fuente le atribuye 600.000 galones.", fuente: "Visit Florida. " + BUSQ },
+      { id: "w-faro", nombre: "Parque estatal Bill Baggs y el faro de Cape Florida", zona: "z-keybiscayne", texto: "Playa y senderos para bici en el extremo sur de Key Biscayne. El faro es el edificio más antiguo de Miami-Dade según una nota.", fuente: "Una nota turística; sitio oficial: floridastateparks.org (no leído). " + BUSQ },
+      { id: "w-havana", nombre: "Little Havana: Domino Park y Viernes Culturales", zona: "z-havana", texto: "Cultura cubana, comida y arte callejero. Un festival gratuito el tercer viernes de cada mes, según una guía.", fuente: "Guías de viaje. " + BUSQ },
+      { id: "w-glades", nombre: "Paseo en aerobote por los Everglades", zona: "", texto: "Recorrido por pantanos para ver caimanes y fauna. Una guía menciona unos US$37, sin fecha: confirma el precio.", fuente: "Una guía de viaje. " + BUSQ },
+      { id: "w-bahia", nombre: "Paseo en barco por la bahía Biscayne", zona: "", texto: "Varias guías lo sugieren junto con Everglades. No tenemos detalles de empresas ni precios.", fuente: "Guías de viaje. " + BUSQ }
     ]
   };
 })();
