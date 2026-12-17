@@ -67,6 +67,7 @@ export default function QuickMeal({ onClose, onMore, date }: { onClose: () => vo
           <>
             <label className="field"><span>Qué comiste (opcional)</span><input className="inp" value={name} onChange={e => setName(e.target.value)} placeholder="Ej: almuerzo en casa" /></label>
             <label className="field"><span>Proteína (g)</span><input autoFocus className="inp" inputMode="decimal" value={prot} onChange={e => setProt(e.target.value)} placeholder="0" /></label>
+            <div className="chips" aria-label="Valores rápidos">{[5, 10, 15, 20, 25, 30, 40].map(n => <button key={n} className="chip" onClick={() => setProt(String(n))}>{n} g</button>)}</div>
             <div className="row">
               <button className="btn ghost" onClick={() => setManual(false)}>Volver</button>
               <button className="btn primary grow" disabled={!prot} onClick={addManual}>Anotar</button>

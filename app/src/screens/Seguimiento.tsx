@@ -5,6 +5,8 @@ import { useBody, useMeals, useRoutine, useSetting, useToday, useWater, useWorko
 import { addDays, diffDays, fmtCorto, fmtLargo, uid, weekDays, weekStart } from '../lib/dates'
 import { avgOverLoggedDays, fmtDelta, junkInWeek, latestBody, planForWeek, proteinOf, r1, strengthSeries, waterOf, weekValue, workoutsInWeek, exName } from '../lib/logic'
 import LineChart from '../components/Chart'
+import WeekBars from '../components/WeekBars'
+import { DIAS_CORTO } from '../lib/dates'
 import { useToast } from '../lib/ui'
 import { EJ_MAP } from '../data/exercises'
 import type { Body } from '../lib/types'
@@ -91,6 +93,12 @@ export default function Seguimiento({ arg, clearArg }: { arg?: string; clearArg:
           <Cmp label="Agua (prom.)" value={cur.agua.days ? `${(cur.agua.avg / 1000).toFixed(1)} L` : '—'} delta={prev.agua.days && cur.agua.days ? fmtDelta(r1(cur.agua.avg / 1000), r1(prev.agua.avg / 1000), ' L') : null} />
           <Cmp label="Chatarra/dulces" value={String(cur.chatarra)} delta={fmtDelta(cur.chatarra, prev.chatarra)} />
         </div>
+      </section>
+
+      <section className="card stack">
+        <h2>Proteína por día</h2>
+        <WeekBars labels={DIAS_CORTO} unit=" g" cur={weekDays(today).map(d => (d <= today ? proteinOf(meals, d) : 0))} prev={weekDays(prevWeek).map(d => proteinOf(meals, d))} />
+        <p className="sub">Llena: esta semana. Contorno: la anterior.</p>
       </section>
 
       <section className="card stack">

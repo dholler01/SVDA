@@ -32,6 +32,7 @@ export default function Ejercicios({ arg, clearArg }: { arg?: string; clearArg: 
   const begin = async (day: RoutineDay) => {
     if (day.kind === 'walk') { setWalk(day); return }
     if (active && active.dayId === day.id) { setRunning(day); return }
+    if (active && active.sets.some(x => x.done) && !confirm(`Tenés un entrenamiento sin terminar (${active.dayName}). ¿Empezar este y descartar el otro?`)) return
     await startWorkout(day, workouts)
     setRunning(day)
   }
@@ -45,8 +46,6 @@ export default function Ejercicios({ arg, clearArg }: { arg?: string; clearArg: 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arg])
-  // si hay un entreno a medias, retomarlo
-  useEffect(() => { if (active && !running) { const d = routine.days.find(x => x.id === active.dayId); if (d) setRunning(d) } }, [active?.id]) // eslint-disable-line
 
   if (running && active) return <WorkoutView day={running} onExit={() => setRunning(null)} />
 

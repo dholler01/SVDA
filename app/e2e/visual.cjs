@@ -1,0 +1,16 @@
+const { chromium } = require('playwright')
+const URL = process.argv[2] || 'http://127.0.0.1:4173', OUT = process.argv[3] || '/tmp/shots'
+;(async () => {
+  const browser = await chromium.launch()
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, timezoneId: 'America/La_Paz' })
+  const page = await ctx.newPage()
+  await page.goto(URL); await page.waitForSelector('text=Proteína')
+  await page.click('nav >> text=Ajustes'); await page.click('text=Claro'); await page.click('nav >> text=Hoy'); await page.waitForTimeout(300)
+  await page.screenshot({ path: `${OUT}/30-claro-360.png` })
+  await page.click('nav >> text=Ejercicios'); await page.click('text=Catálogo'); await page.click('button:has-text("Sentadilla goblet")'); await page.waitForTimeout(2500)
+  await page.screenshot({ path: `${OUT}/31-detalle-claro.png` })
+  const loaded = await page.evaluate(() => [...document.querySelectorAll('.sheet img')].map(i => i.complete && i.naturalWidth > 0))
+  console.log('imágenes del detalle cargadas:', loaded)
+  const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); console.log('overflow-x:', ov)
+  await browser.close()
+})()

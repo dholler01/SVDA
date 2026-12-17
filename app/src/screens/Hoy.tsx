@@ -81,6 +81,13 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
         </section>
       )}
 
+      {paused ? (
+        <section className="card stack" aria-label="Comida">
+          <h2>Una comida decente</h2>
+          <p className="sub">Con comer algo que te caiga bien alcanza. Hoy no cuenta nada más.</p>
+          <button className="btn primary block" onClick={() => setQuick(true)}>+ Anotar comida</button>
+        </section>
+      ) : (
       <section className="card stack" aria-label="Proteína">
         <div className="row between">
           <h2>Proteína</h2>
@@ -93,6 +100,7 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
           <button className="btn grow" onClick={repeat}>Repetir ayer</button>
         </div>
       </section>
+      )}
 
       <section className="card stack" aria-label="Agua">
         <div className="row between">
@@ -101,12 +109,12 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
         </div>
         <div className="bar" aria-hidden><i style={{ width: `${Math.min(100, (w / waterGoal) * 100)}%` }} /></div>
         <div className="row">
-          <button className="btn water grow" onClick={() => doWater(glass)}>+ Vaso ({glass} ml)</button>
-          <button className="btn water grow" onClick={() => doWater(bottle)}>+ Botella ({bottle} ml)</button>
+          <button className="btn water grow" onClick={() => doWater(glass)}>+ Vaso {glass} ml</button>
+          <button className="btn water grow" onClick={() => doWater(bottle)}>+ Botella {bottle} ml</button>
         </div>
       </section>
 
-      {!introDone && (
+      {!introDone && !paused && (
         <section className="card stack" aria-label="Primeros pasos">
           <h3>Primeros pasos</h3>
           <ol style={{ margin: 0, paddingLeft: 20 }}>
