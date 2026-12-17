@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "svda",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Sirve la app (carpeta app/dist) y el backend bajo /api/*
+  "assets": {
+    "directory": "../app/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "svda", "database_id": "REEMPLAZAR-CON-EL-ID-DE-wrangler-d1-create" }
+  ],
+  // Cada 15 minutos revisa si toca enviar un recordatorio (límite gratis: 5 crons por cuenta)
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "TZ_OFFSET_MIN": "-240",
+    // Dato de contacto para Open Food Facts y para VAPID (cambialo por tu mail; NO es un secreto pero tampoco lo subas a un repo público)
+    "CONTACT": "mailto:CAMBIAR@example.com"
+  }
+}

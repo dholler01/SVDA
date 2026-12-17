@@ -20,7 +20,7 @@ export async function syncNow(): Promise<SyncResult> {
   if (!navigator.onLine) return { ok: false, msg: 'Sin internet: se sincroniza cuando vuelva' }
   running = true
   try {
-    const since = ((await db.kv.get('syncSeq'))?.value as number) ?? 0
+    let since = ((await db.kv.get('syncSeq'))?.value as number) ?? 0
     const lastPushed = ((await db.kv.get('lastPushed'))?.value as number) ?? 0
     const changes: Change[] = []
     let maxTs = lastPushed
@@ -30,18 +30,24 @@ export async function syncNow(): Promise<SyncResult> {
     }
     // solo hay "updatedAt" índice en esas tablas; los ajustes de servidor no se envían
     const filtered = changes
-    const res = await fetch(`${url}/api/sync`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ since, changes: filtered }) })
+    let applied = 0
+    let toSend = filtered
+    for (let page = 0; page < 20; page++) {
+    const res = await fetch(`${url}/api/sync`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ since, changes: toSend }) })
     if (res.status === 401) return { ok: false, msg: 'Token incorrecto' }
     if (!res.ok) return { ok: false, msg: `Error del servidor (${res.status})` }
-    const j = (await res.json()) as { seq: number; changes: Change[] }
-    let applied = 0
+    const j = (await res.json()) as { seq: number; more?: boolean; changes: Change[] }
+    toSend = []
     for (const c of j.changes) {
       const t = (db as never as Record<string, { get: (id: string) => Promise<{ updatedAt: number } | undefined>; put: (r: unknown) => Promise<unknown> }>)[c.store]
       if (!t || !(SYNC_STORES as readonly string[]).includes(c.store)) continue
       const local = await t.get(c.id)
       if (!local || local.updatedAt < c.updatedAt) { await t.put(c.data); applied++ }
     }
+    since = j.seq
     await db.kv.put({ key: 'syncSeq', value: j.seq })
+    if (!j.more) break
+    }
     await db.kv.put({ key: 'lastPushed', value: maxTs })
     await db.kv.put({ key: 'lastSyncAt', value: Date.now() })
     return { ok: true, msg: `Sincronizado (${filtered.length} enviados, ${applied} recibidos)` }
