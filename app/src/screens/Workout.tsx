@@ -83,7 +83,7 @@ export default function WorkoutView({ day, onExit }: { day: RoutineDay; onExit: 
   const prevCount = all.filter(x => x.kind === 'gym' && x.endedAt).length
 
   return (
-    <div className="stack-lg">
+    <div className="stack-lg" style={{ paddingBottom: rest ? 84 : 0 }}>
       <header className="row between">
         <div><p className="sub">Entrenando</p><h1>{w.dayName}</h1></div>
         <button className="btn sm ghost" onClick={() => setConfirm(true)}>Salir</button>
