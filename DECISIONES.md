@@ -17,3 +17,10 @@
 - **PDF del resumen:** vista imprimible + "Guardar como PDF" del navegador (sin librerías pesadas).
 - **Metas de proteína:** vacía hasta que la escribas. La app no calcula ni sugiere cifras.
 - **Valores nutricionales de platos bolivianos:** son aproximaciones editables, marcadas como "aprox.".
+- **Búsqueda de productos:** Search-a-licious (search.openfoodfacts.org) en lugar de `cgi/search.pl`, que hoy exige cuenta. Caché de 30 días, tope de 8 búsquedas/min en el cliente y en el Worker.
+- **Sin librería de gráficos:** gráficos en SVG propio (más liviano, funciona offline, sin licencias que revisar).
+- **Almacenamiento:** IndexedDB (Dexie) + `navigator.storage.persist()`; borrado lógico para que los borrados también sincronicen y se puedan deshacer.
+- **Tema:** oscuro por defecto (pedido), claro y automático disponibles; ambos pasan contraste WCAG AA.
+- **Recordatorios:** ninguno antes de 07:00 ni después de 21:30 (se corrige la hora aunque la edites), máximo 4 por día, no insiste si ya hiciste lo que recuerda (entreno hecho, agua completa, 3+ comidas), en modo pausa solo agua y comida. Textos revisados por test para que no reten ni culpen.
+- **Contacto en el servidor:** la variable `CONTACT` (User-Agent de Open Food Facts y VAPID) queda con un valor de relleno; la completás vos con tu mail. No usé tu mail en ningún lado.
+- **Nada publicado:** no creé cuentas, no desplegué, no hice pagos.

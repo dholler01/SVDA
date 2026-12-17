@@ -56,5 +56,19 @@ Costos: todo cabe en el plan gratuito de Cloudflare (Workers, D1, 1 cron). No ha
 - Los valores de proteína de platos como majadito, salteña, pique, etc. son **estimaciones**: corregilos con tu nutricionista.
 - Push sin contenido cifrado: el servidor avisa y el teléfono pide el texto (más simple y robusto).
 
-## Pendiente / ideas
-(ver más abajo; se completa a medida que pulo)
+## Cosas que descubrí y cambié
+- La búsqueda vieja de Open Food Facts (`cgi/search.pl`) hoy devuelve error pidiendo cuenta. Usé **Search-a-licious**, su API oficial de búsqueda de texto (anda sin cuenta). Los productos por código de barras siguen con la API normal.
+- Open Food Facts tiene pocos productos bolivianos: por eso "Mis comidas" (carga manual, favoritos) es el camino principal, no el escáner.
+- wger es AGPLv3: **no copié nada de su código**. Del resto (openGym, workout-cool) tampoco copié código ni imágenes; solo tomé ideas generales (progresión automática de peso, medidas corporales).
+- Accesibilidad: pasó la auditoría automática axe (WCAG A/AA) en modo oscuro y claro, en las 5 pantallas.
+
+## Ideas incorporadas tras probar y mirar apps parecidas
+Pantalla encendida durante el entreno, se selecciona el número al tocar kg/reps, historial de entrenos con borrar, "primeros pasos" en Hoy, anotar comidas en días anteriores, botones de proteína rápida (5–40 g), barras de proteína por día vs. semana anterior, pedido de almacenamiento persistente (para que el teléfono no borre tus datos), nota del último respaldo.
+
+## Pendiente / límites (honesto)
+- **Push real sin probar** (necesita tu cuenta de Cloudflare y un teléfono). Está probada la lógica de horarios, la firma VAPID, y el servidor local. Si al activar no llega nada, probá el botón "Enviar notificación de prueba" en Ajustes y avisame qué dice.
+- **Escáner de cámara:** probado que abre la cámara y carga el lector en Chromium; no pude escanear un código real (sin cámara). En iPhone usa la librería ZXing (no hay lector nativo).
+- Las fotos de ejercicios dependen del sitio de free-exercise-db (y de su licencia incierta): si algún día desaparecen, se ve un ícono y los pasos en español siguen.
+- El catálogo tiene 37 ejercicios (no los 887): alcanza para una rutina de gym normal. Si querés más, se agregan en `app/src/data/exercises.ts`.
+- No hay "bloqueo con PIN" dentro de la app: los datos viven en tu teléfono (usá el bloqueo del teléfono) y el servidor exige la clave larga.
+- Sin ícono/splash específicos para iPhone más allá del básico.
