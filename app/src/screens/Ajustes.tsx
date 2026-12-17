@@ -21,6 +21,7 @@ export default function Ajustes() {
   const url = useKv<string>('serverUrl', '')
   const token = useKv<string>('serverToken', '')
   const lastSync = useKv<number>('lastSyncAt', 0)
+  const lastExport = useKv<number>('lastExport', 0)
   const [pg, setPg] = useState('')
   const [u, setU] = useState('')
   const [t, setT] = useState('')
@@ -76,6 +77,7 @@ export default function Ajustes() {
         {dailyOn > 3 && <p className="sub">Hay demasiadas activas: se enviarán como máximo 4 por día.</p>}
         <button className="btn block" onClick={async () => { const r = sub ? (await disablePush(), { ok: true, msg: 'Notificaciones desactivadas en este dispositivo.' }) : await enablePush(); setMsg(r.msg); setSub(await isSubscribed().catch(() => false)) }}>
           {sub ? 'Desactivar en este dispositivo' : 'Activar en este dispositivo'}</button>
+        {sub && <button className="btn ghost block" onClick={async () => { const r = await fetch(`${url.replace(/\/$/, '')}/api/notify/test`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => null); setMsg(r?.ok ? 'Prueba enviada: debería llegarte en unos segundos.' : 'No pude enviar la prueba.') }}>Enviar notificación de prueba</button>}
       </section>
 
       <section className="card stack">
@@ -89,7 +91,8 @@ export default function Ajustes() {
       <section className="card stack">
         <h2>Mis datos</h2>
         <label className="row"><input type="checkbox" className="toggle" checked={photos} onChange={e => setPhotos(e.target.checked)} /><span>Incluir fotos de progreso</span></label>
-        <button className="btn block" onClick={async () => { downloadJson(await buildBackup(photos)); toast('Respaldo descargado') }}>Exportar todo</button>
+        <p className="sub">{lastExport ? `Último respaldo: ${new Date(lastExport).toLocaleDateString('es-BO')}` : 'Todavía no hiciste un respaldo. Un archivo de respaldo cada tanto te cuida los datos si cambiás de teléfono.'}</p>
+        <button className="btn block" onClick={async () => { downloadJson(await buildBackup(photos)); await db.kv.put({ key: 'lastExport', value: Date.now() }); toast('Respaldo descargado') }}>Exportar todo</button>
         <button className="btn block" onClick={() => file.current?.click()}>Importar respaldo</button>
         <input ref={file} type="file" accept="application/json" hidden onChange={async e => {
           const f = e.target.files?.[0]; e.target.value = ''

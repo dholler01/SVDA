@@ -46,6 +46,15 @@ export default function WorkoutView({ day, onExit }: { day: RoutineDay; onExit: 
   const [confirm, setConfirm] = useState(false)
   const fired = useRef(false)
 
+  // mantener la pantalla encendida mientras entrenás
+  useEffect(() => {
+    let lock: { release: () => Promise<void> } | null = null
+    const get = async () => { try { lock = await (navigator as never as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock?.request('screen') ?? null } catch { /* no disponible */ } }
+    get()
+    const v = () => { if (document.visibilityState === 'visible') get() }
+    document.addEventListener('visibilitychange', v)
+    return () => { document.removeEventListener('visibilitychange', v); lock?.release().catch(() => {}) }
+  }, [])
   useEffect(() => {
     if (!rest) return
     fired.current = false
@@ -118,8 +127,8 @@ export default function WorkoutView({ day, onExit }: { day: RoutineDay; onExit: 
                   <div className="setrow" key={i}>
                     <span className="sub">{n + 1}</span>
                     <input className="inp" inputMode="decimal" aria-label={`Peso serie ${n + 1}`} value={isTime ? '' : s.kg || ''} disabled={isTime} placeholder={isTime ? '—' : '0'}
-                      onChange={e => patch(i, { kg: parseFloat(e.target.value.replace(',', '.')) || 0 })} />
-                    <input className="inp" inputMode="numeric" aria-label={`Repeticiones serie ${n + 1}`} value={s.reps || ''} placeholder="0" onChange={e => patch(i, { reps: parseInt(e.target.value) || 0 })} />
+                      onFocus={e => e.target.select()} onChange={e => patch(i, { kg: parseFloat(e.target.value.replace(',', '.')) || 0 })} />
+                    <input className="inp" inputMode="numeric" aria-label={`Repeticiones serie ${n + 1}`} value={s.reps || ''} placeholder="0" onFocus={e => e.target.select()} onChange={e => patch(i, { reps: parseInt(e.target.value) || 0 })} />
                     <button className={`check ${s.done ? 'on' : ''}`} aria-label={s.done ? 'Serie hecha' : 'Marcar serie hecha'} aria-pressed={s.done}
                       onClick={() => { patch(i, { done: !s.done }); if (!s.done && re) { setRest({ end: Date.now() + re.rest * 1000, total: re.rest }); setLeft(re.rest) } }}>✓</button>
                   </div>

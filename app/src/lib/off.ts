@@ -19,6 +19,11 @@ async function authHeaders(): Promise<Record<string, string>> {
   return t ? { Authorization: `Bearer ${t}` } : {}
 }
 
+const brandOf = (b: unknown): string | undefined => {
+  const first = Array.isArray(b) ? String(b[0] ?? '') : typeof b === 'string' ? b.split(',')[0] : ''
+  return first.replace(/^[a-z]{2}:/i, '').trim() || undefined
+}
+
 export function normalize(p: Record<string, any>): OffProduct | null { // eslint-disable-line @typescript-eslint/no-explicit-any
   const n = p.nutriments ?? {}
   const prot = n.proteins_100g
@@ -26,7 +31,7 @@ export function normalize(p: Record<string, any>): OffProduct | null { // eslint
   if (!name) return null
   const kcal = n['energy-kcal_100g']
   return {
-    barcode: String(p.code ?? p._id ?? ''), name: String(name), brand: p.brands?.split(',')[0]?.trim(),
+    barcode: String(p.code ?? p._id ?? ''), name: String(name), brand: brandOf(p.brands),
     per100: { protein: typeof prot === 'number' ? prot : parseFloat(prot) || 0, kcal: typeof kcal === 'number' ? kcal : undefined },
     serving: p.serving_size, servingG: typeof p.serving_quantity === 'number' ? p.serving_quantity : parseFloat(p.serving_quantity) || undefined,
   }
@@ -69,11 +74,12 @@ export async function search(q: string): Promise<OffProduct[]> {
   searchTimes.push(now)
   return cached('q:' + term, async () => {
     const b = await base()
-    const url = b ? `${b}/search?q=${encodeURIComponent(term)}` : `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(term)}&search_simple=1&action=process&json=1&page_size=15&fields=code,product_name,product_name_es,generic_name,brands,nutriments,serving_size,serving_quantity`
+    // La búsqueda vieja (cgi/search.pl) hoy pide cuenta; se usa Search-a-licious, la API de búsqueda oficial.
+    const url = b ? `${b}/search?q=${encodeURIComponent(term)}` : `https://search.openfoodfacts.org/search?q=${encodeURIComponent(term)}&page_size=15&fields=code,product_name,brands,nutriments,serving_size,serving_quantity`
     const r = await fetch(url, { headers: b ? await authHeaders() : {} })
     if (!r.ok) throw new Error('OFF ' + r.status)
     const j = await r.json()
-    return ((j.products ?? []) as Record<string, any>[]).map(normalize).filter(Boolean) as OffProduct[] // eslint-disable-line @typescript-eslint/no-explicit-any
+    return ((j.hits ?? j.products ?? []) as Record<string, any>[]).map(normalize).filter(Boolean) as OffProduct[] // eslint-disable-line @typescript-eslint/no-explicit-any
   })
 }
 

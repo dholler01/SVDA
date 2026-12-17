@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import Plates from '../components/Plates'
 import QuickMeal from '../components/QuickMeal'
-import { useBody, useIsPaused, useJunk, useMeals, usePauseRanges, useRoutine, useSetting, useToday, useWater, useWorkouts } from '../lib/hooks'
+import { useKv, useBody, useIsPaused, useJunk, useMeals, usePauseRanges, useRoutine, useSetting, useToday, useWater, useWorkouts } from '../lib/hooks'
 import { DIAS_CORTO, fmtLargo, saludo, weekDays, weekdayMon0 } from '../lib/dates'
 import { proteinOf, streak, waterOf, weekValue } from '../lib/logic'
 import { addWater, endPause, repeatYesterday, undoById } from '../lib/actions'
 import { useToast } from '../lib/ui'
+import { db } from '../lib/db'
 import { addDays } from '../lib/dates'
 
 export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
@@ -21,6 +22,7 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
   const weighDay = useSetting<number>('weighDay', 5)
   const toast = useToast()
   const [quick, setQuick] = useState(false)
+  const introDone = useKv<boolean>('introDone', false)
 
   const p = proteinOf(meals, today)
   const w = waterOf(water, today)
@@ -104,6 +106,17 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
         </div>
       </section>
 
+      {!introDone && (
+        <section className="card stack" aria-label="Primeros pasos">
+          <h3>Primeros pasos</h3>
+          <ol style={{ margin: 0, paddingLeft: 20 }}>
+            <li>Escribí tu meta de proteína (la que te indique tu doctora o nutricionista) en Ajustes.</li>
+            <li>Agregá la app a la pantalla de inicio del celular (instrucciones en Ajustes).</li>
+            <li>Anotá algo: un vaso de agua ya cuenta.</li>
+          </ol>
+          <div className="row"><button className="btn sm primary" onClick={() => go('ajustes')}>Ir a Ajustes</button><button className="btn sm ghost" onClick={() => db.kv.put({ key: 'introDone', value: true })}>Ya lo hice</button></div>
+        </section>
+      )}
       {needWeigh && !paused && (
         <button className="card row between" style={{ textAlign: 'left' }} onClick={() => go('seguimiento', 'peso')}>
           <span><b>Pesada semanal</b><br /><span className="sub">Una vez por semana alcanza. Sin apuro.</span></span><span className="pill aji">Anotar</span>

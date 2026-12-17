@@ -120,7 +120,8 @@ async function offProxy(req: Request, url: URL, env: Env): Promise<Response> {
     if (q.length < 3) return json({ products: [] })
     const now = Date.now(); searchStamps = searchStamps.filter(t => now - t < 60000)
     if (searchStamps.length >= 8) return json({ error: 'límite de búsquedas, esperá un minuto' }, 429)
-    target = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=${fields}`
+    // Search-a-licious: la búsqueda de texto oficial (cgi/search.pl ahora exige cuenta)
+    target = `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=15&fields=code,product_name,brands,nutriments,serving_size,serving_quantity`
     searchStamps.push(now)
   } else return json({ error: 'no existe' }, 404)
   const cache = (caches as unknown as { default: Cache }).default

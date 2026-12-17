@@ -24,7 +24,7 @@ export default function App() {
   const theme = useKv<string>('theme', 'dark')
   const online = useOnline()
 
-  useEffect(() => { seedFoodsOnce(); initSync() }, [])
+  useEffect(() => { seedFoodsOnce(); initSync(); navigator.storage?.persist?.().catch(() => {}) }, [])
   useEffect(() => {
     const apply = () => { const light = theme === 'light' || (theme === 'auto' && matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.dataset.theme = light ? 'light' : 'dark' }
     apply(); const m = matchMedia('(prefers-color-scheme: light)'); m.addEventListener('change', apply); return () => m.removeEventListener('change', apply)

@@ -17,8 +17,8 @@ export async function addMeal(m: { slot?: Slot; name: string; protein: number; k
   await put(db.meals, { id, date: m.date ?? dateKey(), slot: m.slot ?? defaultSlot(), name: m.name, protein: m.protein, kcal: m.kcal, qty: m.qty ?? '', foodId: m.foodId, ts: Date.now() } as Meal)
   return id
 }
-export const addFoodAsMeal = (f: Food, slot?: Slot, portions = 1) =>
-  addMeal({ slot, name: f.name, protein: Math.round(f.protein * portions * 10) / 10, kcal: f.kcal ? Math.round(f.kcal * portions) : undefined, qty: portions === 1 ? f.unit : `${portions} × ${f.unit}`, foodId: f.id })
+export const addFoodAsMeal = (f: Food, slot?: Slot, portions = 1, date?: string) =>
+  addMeal({ date, slot, name: f.name, protein: Math.round(f.protein * portions * 10) / 10, kcal: f.kcal ? Math.round(f.kcal * portions) : undefined, qty: portions === 1 ? f.unit : `${portions} × ${f.unit}`, foodId: f.id })
 export const deleteMeal = (id: string) => remove(db.meals, id)
 
 /** Copia las comidas de ayer a hoy (misma franja). Devuelve cuántas copió. */

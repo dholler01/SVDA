@@ -6,7 +6,7 @@ import { SLOTS, type Food, type Slot } from '../lib/types'
 import { r1 } from '../lib/logic'
 
 /** Anotar comida en pocos toques: favoritos y recientes arriba; si no, solo proteína. */
-export default function QuickMeal({ onClose, onMore }: { onClose: () => void; onMore?: () => void }) {
+export default function QuickMeal({ onClose, onMore, date }: { onClose: () => void; onMore?: () => void; date?: string }) {
   const foods = useFoods()
   const meals = useMeals()
   const toast = useToast()
@@ -28,14 +28,14 @@ export default function QuickMeal({ onClose, onMore }: { onClose: () => void; on
   }, [foods, meals, q])
 
   const add = async (f: Food) => {
-    const id = await addFoodAsMeal(f, slot)
+    const id = await addFoodAsMeal(f, slot, 1, date)
     toast(`${f.name} · ${f.protein} g`, () => undoById('meals', id))
     onClose()
   }
   const addManual = async () => {
     const p = parseFloat(prot.replace(',', '.'))
     if (!(p >= 0)) return
-    const id = await addMeal({ slot, name: name.trim() || 'Comida', protein: r1(p) })
+    const id = await addMeal({ slot, name: name.trim() || 'Comida', protein: r1(p), date })
     toast(`Anotado · ${r1(p)} g de proteína`, () => undoById('meals', id))
     onClose()
   }

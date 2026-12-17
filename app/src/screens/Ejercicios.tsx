@@ -9,6 +9,8 @@ import WorkoutView, { ACTIVE_KEY, startWorkout } from './Workout'
 import { Sheet, useToast } from '../lib/ui'
 import type { Routine, RoutineDay, Workout } from '../lib/types'
 import { exName } from '../lib/logic'
+import { fmtCorto } from '../lib/dates'
+import { remove } from '../lib/db'
 import { defaultRoutine } from '../data/defaults'
 
 export default function Ejercicios({ arg, clearArg }: { arg?: string; clearArg: () => void }) {
@@ -78,6 +80,19 @@ export default function Ejercicios({ arg, clearArg }: { arg?: string; clearArg: 
             </div>
           ))}
           <button className="btn ghost block" onClick={() => setEditing({ id: uid(), name: 'Nuevo día', weekday: 0, kind: 'gym', exercises: [] })}>+ Agregar día</button>
+          {workouts.some(w => w.endedAt) && (
+            <section className="card stack">
+              <h3>Últimos entrenos</h3>
+              <div className="list">
+                {workouts.filter(w => w.endedAt).sort((a, b) => b.startedAt - a.startedAt).slice(0, 8).map(w => (
+                  <div key={w.id} className="item">
+                    <span className="grow"><b>{w.dayName}</b><br /><span className="sub">{fmtCorto(w.date)} · {w.kind === 'walk' ? `${w.walkMin ?? 0} min` : `${w.sets.length} series`}</span></span>
+                    <button className="icon-btn" aria-label="Borrar entreno" onClick={async () => { await remove(db.workouts, w.id); toast('Entreno borrado', () => db.workouts.update(w.id, { deleted: 0, updatedAt: Date.now() })) }}>✕</button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           <button className="link" onClick={() => { if (confirm('¿Volver a la rutina inicial? Se pierden tus cambios en la rutina (no tus entrenos).')) put(db.routines, defaultRoutine() as never) }}>Restaurar rutina inicial</button>
         </div>
       )}

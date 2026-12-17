@@ -109,7 +109,7 @@ export default function Comidas({ arg, clearArg }: { arg?: string; clearArg: () 
         </div>
       )}
 
-      {quick && <QuickMeal onClose={() => setQuick(false)} onMore={() => { setQuick(false); setOff(true) }} />}
+      {quick && <QuickMeal date={date} onClose={() => setQuick(false)} onMore={() => { setQuick(false); setOff(true) }} />}
       {off && <OffSheet onClose={() => setOff(false)} />}
       {edit && <FoodEditor food={edit === 'nuevo' ? null : edit} onClose={() => setEdit(null)} />}
       {mealEdit && (
