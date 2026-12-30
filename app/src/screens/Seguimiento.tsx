@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db, put, remove } from '../lib/db'
 import { useBody, useMeals, useRoutine, useSetting, useToday, useWater, useWorkouts, useJunk } from '../lib/hooks'
 import { addDays, diffDays, fmtCorto, fmtLargo, uid, weekDays, weekStart } from '../lib/dates'
-import { avgOverLoggedDays, fmtDelta, junkInWeek, latestBody, planForWeek, proteinOf, r1, strengthSeries, waterOf, weekValue, workoutsInWeek, exName } from '../lib/logic'
+import { kcalOf, avgOverLoggedDays, fmtDelta, junkInWeek, latestBody, planForWeek, proteinOf, r1, strengthSeries, waterOf, weekValue, workoutsInWeek, exName } from '../lib/logic'
 import LineChart from '../components/Chart'
 import WeekBars from '../components/WeekBars'
 import { DIAS_CORTO } from '../lib/dates'
@@ -17,6 +17,7 @@ export default function Seguimiento({ arg, clearArg }: { arg?: string; clearArg:
   const routine = useRoutine()
   const toast = useToast()
   const goal = useSetting<number | null>('proteinGoal', null)
+  const kcalGoal = useSetting<number | null>('kcalGoal', null)
   const [view, setView] = useState<'main' | 'resumen'>('main')
   const [peso, setPeso] = useState('')
   const [cint, setCint] = useState('')
@@ -36,6 +37,7 @@ export default function Seguimiento({ arg, clearArg }: { arg?: string; clearArg:
       entrenos: workoutsInWeek(workouts, anyDate).length,
       prot: avgOverLoggedDays(days, d => proteinOf(meals, d)),
       agua: avgOverLoggedDays(days, d => waterOf(water, d)),
+      kcal: avgOverLoggedDays(days, d => kcalOf(meals, d)),
       chatarra: junkInWeek(junk, anyDate),
     }
   }
@@ -90,6 +92,7 @@ export default function Seguimiento({ arg, clearArg }: { arg?: string; clearArg:
           <Cmp label="Cintura" value={lastCint ? `${lastCint.value} cm` : '—'} delta={fmtDelta(lastCint?.value, prevCint?.value, ' cm')} />
           <Cmp label="Entrenos" value={`${cur.entrenos} de ${plan}`} delta={fmtDelta(cur.entrenos, prev.entrenos)} />
           <Cmp label="Proteína (prom.)" value={cur.prot.days ? `${Math.round(cur.prot.avg)} g` : '—'} delta={prev.prot.days && cur.prot.days ? fmtDelta(Math.round(cur.prot.avg), Math.round(prev.prot.avg), ' g') : null} sub={goal ? `meta ${goal} g` : undefined} />
+          <Cmp label="Calorías (prom.)" value={cur.kcal.days ? `${Math.round(cur.kcal.avg)} kcal` : '—'} delta={prev.kcal.days && cur.kcal.days ? fmtDelta(Math.round(cur.kcal.avg), Math.round(prev.kcal.avg), ' kcal') : null} sub={kcalGoal ? `meta ${kcalGoal} kcal` : undefined} />
           <Cmp label="Agua (prom.)" value={cur.agua.days ? `${(cur.agua.avg / 1000).toFixed(1)} L` : '—'} delta={prev.agua.days && cur.agua.days ? fmtDelta(r1(cur.agua.avg / 1000), r1(prev.agua.avg / 1000), ' L') : null} />
           <Cmp label="Chatarra/dulces" value={String(cur.chatarra)} delta={fmtDelta(cur.chatarra, prev.chatarra)} />
         </div>
@@ -180,6 +183,7 @@ function Resumen({ onBack }: { onBack: () => void }) {
         <Row k="Cintura (última)" v={cint ? `${cint.value} cm (${fmtCorto(cint.date)})` : 'sin dato'} />
         <Row k="Entrenamientos" v={`${wk.length} (${wk.filter(w => w.kind === 'gym').length} pesas, ${wk.filter(w => w.kind === 'walk').length} caminatas)`} />
         <Row k="Proteína promedio" v={prot.days ? `${Math.round(prot.avg)} g/día en ${prot.days} días anotados${goal ? ` · meta ${goal} g` : ''}` : 'sin dato'} />
+        <Row k="Calorías promedio" v={avgOverLoggedDays(days, d => kcalOf(meals, d)).days ? `${Math.round(avgOverLoggedDays(days, d => kcalOf(meals, d)).avg)} kcal/día` : 'sin dato'} />
         <Row k="Agua promedio" v={agua.days ? `${(agua.avg / 1000).toFixed(1)} L/día` : 'sin dato'} />
         <Row k="Chatarra/dulces" v={String(junkInWeek(junk, start))} />
       </div>

@@ -22,6 +22,8 @@ export default function Ajustes() {
   const token = useKv<string>('serverToken', '')
   const lastSync = useKv<number>('lastSyncAt', 0)
   const lastExport = useKv<number>('lastExport', 0)
+  const kcalGoal = useSetting<number | null>('kcalGoal', null)
+  const [kg, setKg] = useState('')
   const [pg, setPg] = useState('')
   const [u, setU] = useState('')
   const [t, setT] = useState('')
@@ -30,6 +32,7 @@ export default function Ajustes() {
   const [photos, setPhotos] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   useEffect(() => { setPg(goal ? String(goal) : '') }, [goal])
+  useEffect(() => { setKg(kcalGoal ? String(kcalGoal) : '') }, [kcalGoal])
   useEffect(() => { setU(url); setT(token) }, [url, token])
   useEffect(() => { isSubscribed().then(setSub).catch(() => {}) }, [])
 
@@ -53,7 +56,10 @@ export default function Ajustes() {
         <label className="field"><span>Proteína diaria (g), según tu doctora o nutricionista</span>
           <div className="row"><input className="inp grow" inputMode="numeric" value={pg} placeholder="Sin meta" onChange={e => setPg(e.target.value)} />
             <button className="btn" onClick={() => { const n = parseInt(pg); setSetting('proteinGoal', n > 0 ? n : null); toast('Guardado') }}>Guardar</button></div></label>
-        <p className="sub">La app no calcula ni sugiere cifras de dieta.</p>
+        <label className="field"><span>Calorías diarias (kcal), opcional</span>
+          <div className="row"><input className="inp grow" inputMode="numeric" value={kg} placeholder="Sin meta (solo contar)" onChange={e => setKg(e.target.value)} />
+            <button className="btn" onClick={() => { const n = parseInt(kg); setSetting('kcalGoal', n > 0 ? n : null); toast('Guardado') }}>Guardar</button></div></label>
+        <p className="sub">La app no calcula ni sugiere cifras de dieta. Si no tenés meta, igual cuenta las kcal del día.</p>
         <div className="row">
           <label className="field grow"><span>Agua meta (ml)</span><input className="inp" inputMode="numeric" defaultValue={waterGoal} onBlur={e => setSetting('waterGoal', parseInt(e.target.value) || 2000)} /></label>
           <label className="field grow"><span>Vaso (ml)</span><input className="inp" inputMode="numeric" defaultValue={glass} onBlur={e => setSetting('glassMl', parseInt(e.target.value) || 250)} /></label>

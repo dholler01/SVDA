@@ -3,7 +3,7 @@ import Plates from '../components/Plates'
 import QuickMeal from '../components/QuickMeal'
 import { useKv, useBody, useIsPaused, useJunk, useMeals, usePauseRanges, useRoutine, useSetting, useToday, useWater, useWorkouts } from '../lib/hooks'
 import { DIAS_CORTO, fmtLargo, saludo, weekDays, weekdayMon0 } from '../lib/dates'
-import { proteinOf, streak, waterOf, weekValue } from '../lib/logic'
+import { kcalOf, missingKcal, proteinOf, streak, waterOf, weekValue } from '../lib/logic'
 import { addWater, endPause, repeatYesterday, undoById } from '../lib/actions'
 import { useToast } from '../lib/ui'
 import { db } from '../lib/db'
@@ -25,6 +25,9 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
   const introDone = useKv<boolean>('introDone', false)
 
   const p = proteinOf(meals, today)
+  const kcal = kcalOf(meals, today)
+  const kcalGoal = useSetting<number | null>('kcalGoal', null)
+  const noKcal = missingKcal(meals, today)
   const w = waterOf(water, today)
   const day = routine.days.find(d => d.weekday === weekdayMon0(today))
   const doneToday = workouts.filter(x => x.date === today && x.endedAt)
@@ -94,6 +97,11 @@ export default function Hoy({ go }: { go: (t: string, arg?: string) => void }) {
           <div className="num big" style={{ fontSize: '2rem' }}>{Math.round(p * 10) / 10}<span className="sub" style={{ fontSize: '1rem', fontWeight: 600 }}> {goal ? `/ ${goal} g` : 'g'}</span></div>
         </div>
         <Plates value={p} goal={goal ?? undefined} />
+        <div className="row between" aria-label="Calorías del día">
+          <span className="sub">Calorías</span>
+          <span className="num" style={{ fontSize: '1.5rem' }}>{Math.round(kcal)}<span className="sub" style={{ fontSize: '.95rem', fontWeight: 600 }}> {kcalGoal ? `/ ${kcalGoal} ` : ''}kcal</span></span>
+        </div>
+        {noKcal > 0 && <p className="sub" style={{ fontSize: '.82rem' }}>{noKcal} comida{noKcal > 1 ? 's' : ''} sin kcal anotadas: no suman.</p>}
         {!goal && <button className="link" onClick={() => go('ajustes')}>Poné la meta que te indicó tu doctora o nutricionista</button>}
         <div className="row">
           <button className="btn primary grow" onClick={() => setQuick(true)}>+ Anotar comida</button>

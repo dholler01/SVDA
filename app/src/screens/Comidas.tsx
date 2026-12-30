@@ -4,7 +4,7 @@ import { SLOTS, type Food, type Meal, type Slot } from '../lib/types'
 import { addDays, fmtLargo, weekDays } from '../lib/dates'
 import { addFoodAsMeal, addJunk, addMeal, deleteMeal, repeatYesterday, saveFood, toggleFavorite, undoById } from '../lib/actions'
 import { Sheet, useToast } from '../lib/ui'
-import { avg, junkInWeek, proteinOf, r1 } from '../lib/logic'
+import { avg, junkInWeek, kcalOf, proteinOf, r1 } from '../lib/logic'
 import { OFF_ATTRIBUTION, byBarcode, offToFood, search, type OffProduct } from '../lib/off'
 import Scanner from '../components/Scanner'
 import QuickMeal from '../components/QuickMeal'
@@ -26,6 +26,8 @@ export default function Comidas({ arg, clearArg }: { arg?: string; clearArg: () 
   useEffect(() => { if (arg === 'buscar') { setOff(true); clearArg() } }, [arg]) // eslint-disable-line
   const dayMeals = meals.filter(m => m.date === date)
   const total = proteinOf(meals, date)
+  const kcalDay = kcalOf(meals, date)
+  const kcalGoal = useSetting<number | null>('kcalGoal', null)
   const wkAvg = useMemo(() => { const v = weekDays(date).map(d => proteinOf(meals, d)).filter(x => x > 0); return avg(v) }, [meals, date])
   const jw = junkInWeek(junk, today)
   const repeat = async () => {
@@ -50,8 +52,8 @@ export default function Comidas({ arg, clearArg }: { arg?: string; clearArg: () 
             <button className="icon-btn" aria-label="Día siguiente" disabled={date >= today} onClick={() => setDate(addDays(date, 1))}>›</button>
           </div>
           <div className="card row between">
-            <div><p className="sub">Proteína del día</p><div className="num big">{r1(total)}<span className="sub" style={{ fontSize: '1rem' }}> {goal ? `/ ${goal} g` : 'g'}</span></div></div>
-            {wkAvg > 0 && <div style={{ textAlign: 'right' }}><p className="sub">Promedio semana</p><b className="num" style={{ fontSize: '1.3rem' }}>{r1(wkAvg)} g</b></div>}
+            <div><p className="sub">Calorías del día</p><div className="num big">{Math.round(kcalDay)}<span className="sub" style={{ fontSize: '1rem' }}> {kcalGoal ? `/ ${kcalGoal} ` : ''}kcal</span></div></div>
+            <div style={{ textAlign: 'right' }}><p className="sub">Proteína</p><b className="num" style={{ fontSize: '1.5rem' }}>{r1(total)}{goal ? ` / ${goal}` : ''} g</b></div>
           </div>
           <div className="row">
             <button className="btn primary grow" onClick={() => setQuick(true)}>+ Anotar</button>
@@ -62,11 +64,11 @@ export default function Comidas({ arg, clearArg }: { arg?: string; clearArg: () 
             const ms = dayMeals.filter(m => m.slot === s.id)
             return (
               <section key={s.id} className="card">
-                <div className="row between"><h3>{s.label}</h3><span className="sub">{ms.length ? `${r1(ms.reduce((a, m) => a + m.protein, 0))} g` : ''}</span></div>
+                <div className="row between"><h3>{s.label}</h3><span className="sub">{ms.length ? `${Math.round(ms.reduce((a, m) => a + (m.kcal ?? 0), 0))} kcal · ${r1(ms.reduce((a, m) => a + m.protein, 0))} g` : ''}</span></div>
                 {ms.length === 0 ? <p className="sub" style={{ marginTop: 4 }}>Sin anotar</p> : (
                   <div className="list">{ms.map(m => (
                     <button key={m.id} className="item" onClick={() => setMealEdit(m)}>
-                      <span className="grow">{m.name}<br /><span className="sub">{m.qty}</span></span><span className="pill aji">{r1(m.protein)} g</span>
+                      <span className="grow">{m.name}<br /><span className="sub">{m.qty}</span></span><span className="row" style={{ gap: 6 }}>{m.kcal ? <span className="pill">{m.kcal} kcal</span> : null}<span className="pill aji">{r1(m.protein)} g</span></span>
                     </button>))}</div>
                 )}
               </section>

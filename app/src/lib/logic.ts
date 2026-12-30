@@ -7,6 +7,8 @@ export const avg = (xs: number[]) => (xs.length ? sum(xs) / xs.length : 0)
 export const r1 = (n: number) => Math.round(n * 10) / 10
 
 export const proteinOf = (meals: Meal[], date: string) => sum(meals.filter(m => m.date === date && !m.deleted).map(m => m.protein))
+export const kcalOf = (meals: Meal[], date: string) => sum(meals.filter(m => m.date === date && !m.deleted).map(m => m.kcal ?? 0))
+export const missingKcal = (meals: Meal[], date: string) => meals.filter(m => m.date === date && !m.deleted && m.kcal === undefined).length
 export const waterOf = (water: Water[], date: string) => sum(water.filter(w => w.date === date && !w.deleted).map(w => w.ml))
 
 /** Promedio sobre los días que tienen al menos un registro (no castiga días sin anotar). */

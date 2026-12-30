@@ -14,6 +14,7 @@ export default function QuickMeal({ onClose, onMore, date }: { onClose: () => vo
   const [manual, setManual] = useState(false)
   const [name, setName] = useState('')
   const [prot, setProt] = useState('')
+  const [kc, setKc] = useState('')
   const [q, setQ] = useState('')
 
   const quick = useMemo(() => {
@@ -33,10 +34,11 @@ export default function QuickMeal({ onClose, onMore, date }: { onClose: () => vo
     onClose()
   }
   const addManual = async () => {
-    const p = parseFloat(prot.replace(',', '.'))
-    if (!(p >= 0)) return
-    const id = await addMeal({ slot, name: name.trim() || 'Comida', protein: r1(p), date })
-    toast(`Anotado · ${r1(p)} g de proteína`, () => undoById('meals', id))
+    const p = parseFloat(prot.replace(',', '.')) || 0
+    const k = parseFloat(kc.replace(',', '.'))
+    if (!(p > 0) && !(k > 0)) return
+    const id = await addMeal({ slot, name: name.trim() || 'Comida', protein: r1(p), kcal: k > 0 ? Math.round(k) : undefined, date })
+    toast(`Anotado${k > 0 ? ` · ${Math.round(k)} kcal` : ''}${p > 0 ? ` · ${r1(p)} g de proteína` : ''}`, () => undoById('meals', id))
     onClose()
   }
 
@@ -53,7 +55,7 @@ export default function QuickMeal({ onClose, onMore, date }: { onClose: () => vo
               {quick.map(f => (
                 <button key={f.id} className="item" onClick={() => add(f)}>
                   <span className="grow"><b>{f.favorite ? '★ ' : ''}{f.name}</b><br /><span className="sub">{f.unit}{f.approx ? ' · aprox.' : ''}</span></span>
-                  <span className="pill aji">{f.protein} g</span>
+                  <span className="row" style={{ gap: 6 }}>{f.kcal ? <span className="pill">{f.kcal} kcal</span> : null}<span className="pill aji">{f.protein} g</span></span>
                 </button>
               ))}
               {quick.length === 0 && <p className="sub" style={{ padding: 12 }}>No hay coincidencias. Usá "Otra cosa" para anotar solo la proteína.</p>}
@@ -66,11 +68,12 @@ export default function QuickMeal({ onClose, onMore, date }: { onClose: () => vo
         ) : (
           <>
             <label className="field"><span>Qué comiste (opcional)</span><input className="inp" value={name} onChange={e => setName(e.target.value)} placeholder="Ej: almuerzo en casa" /></label>
-            <label className="field"><span>Proteína (g)</span><input autoFocus className="inp" inputMode="decimal" value={prot} onChange={e => setProt(e.target.value)} placeholder="0" /></label>
+            <label className="field"><span>Proteína (g, opcional)</span><input autoFocus className="inp" inputMode="decimal" value={prot} onChange={e => setProt(e.target.value)} placeholder="0" /></label>
+            <label className="field"><span>Calorías (kcal, opcional)</span><input className="inp" inputMode="numeric" value={kc} onChange={e => setKc(e.target.value)} placeholder="0" /></label>
             <div className="chips" aria-label="Valores rápidos">{[5, 10, 15, 20, 25, 30, 40].map(n => <button key={n} className="chip" onClick={() => setProt(String(n))}>{n} g</button>)}</div>
             <div className="row">
               <button className="btn ghost" onClick={() => setManual(false)}>Volver</button>
-              <button className="btn primary grow" disabled={!prot} onClick={addManual}>Anotar</button>
+              <button className="btn primary grow" disabled={!prot && !kc} onClick={addManual}>Anotar</button>
             </div>
           </>
         )}
