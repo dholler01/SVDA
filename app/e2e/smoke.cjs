@@ -45,7 +45,7 @@ const log = (...a) => console.log(...a)
   })
   await step('terminar entreno', async () => { await page.click('text=/Terminar entrenamiento/'); await page.waitForSelector('text=Entreno guardado') })
   await step('catálogo y detalle', async () => {
-    await page.click('text=Catálogo'); await page.click('button:has-text("Sentadilla goblet")'); await page.waitForSelector('text=Cómo se hace'); await shot('07-detalle'); await page.keyboard.press('Escape')
+    await page.click('text=Catálogo'); await page.click('button:has-text("Sentadilla goblet")'); await page.waitForSelector('text=Paso a paso'); await shot('07-detalle'); await page.keyboard.press('Escape')
   })
 
   await page.click('nav >> text=Comidas')
