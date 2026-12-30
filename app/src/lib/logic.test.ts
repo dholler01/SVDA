@@ -122,3 +122,16 @@ describe('datos locales', () => {
     expect(validateBackup({ hola: 1 })).toBe(false)
   })
 })
+
+import { DEMOS } from '../data/demos'
+import { joints } from '../data/demoEngine'
+describe('demostraciones', () => {
+  it('todos los ejercicios del catálogo tienen dibujo, ajuste y poses finitas', () => {
+    for (const e of EJERCICIOS) {
+      const d = DEMOS[e.id]
+      expect(d, e.id).toBeTruthy()
+      expect(d.ajuste.length, e.id).toBeGreaterThan(0)
+      for (const p of [d.a, d.b]) for (const pt of Object.values(joints(p))) if (Array.isArray(pt)) pt.forEach(n => expect(Number.isFinite(n), e.id).toBe(true))
+    }
+  })
+})

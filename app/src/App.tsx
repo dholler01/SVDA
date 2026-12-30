@@ -5,6 +5,7 @@ import Comidas from './screens/Comidas'
 import Ejercicios from './screens/Ejercicios'
 import Seguimiento from './screens/Seguimiento'
 import Ajustes from './screens/Ajustes'
+import DemoSheet from './screens/DemoSheet'
 import { Icon, ToastProvider } from './lib/ui'
 import { useKv, useOnline } from './lib/hooks'
 import { seedFoodsOnce } from './lib/actions'
@@ -34,6 +35,7 @@ export default function App() {
   const go = (t: string, a?: string) => { setArg(a); location.hash = t; setTab(t as Tab); window.scrollTo(0, 0) }
   const clear = () => setArg(undefined)
 
+  if (import.meta.env.DEV || location.hash === '#demos') { if (location.hash === '#demos') return <DemoSheet /> }
   return (
     <ToastProvider>
       <main className="app">
