@@ -39,6 +39,10 @@ export async function importBackup(b: Backup): Promise<number> {
 }
 
 export function downloadJson(b: Backup) {
+  if (import.meta.env.VITE_ARTIFACT) { // en la versión web embebida no se permiten descargas: se copia al portapapeles
+    navigator.clipboard?.writeText(JSON.stringify(b)).catch(() => {})
+    return
+  }
   const url = URL.createObjectURL(new Blob([JSON.stringify(b)], { type: 'application/json' }))
   const a = document.createElement('a'); a.href = url; a.download = `svda-respaldo-${b.exportedAt.slice(0, 10)}.json`; a.click()
   setTimeout(() => URL.revokeObjectURL(url), 5000)

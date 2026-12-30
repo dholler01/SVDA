@@ -92,7 +92,7 @@ export default function Ajustes() {
         <h2>Mis datos</h2>
         <label className="row"><input type="checkbox" className="toggle" checked={photos} onChange={e => setPhotos(e.target.checked)} /><span>Incluir fotos de progreso</span></label>
         <p className="sub">{lastExport ? `Último respaldo: ${new Date(lastExport).toLocaleDateString('es-BO')}` : 'Todavía no hiciste un respaldo. Un archivo de respaldo cada tanto te cuida los datos si cambiás de teléfono.'}</p>
-        <button className="btn block" onClick={async () => { downloadJson(await buildBackup(photos)); await db.kv.put({ key: 'lastExport', value: Date.now() }); toast('Respaldo descargado') }}>Exportar todo</button>
+        <button className="btn block" onClick={async () => { downloadJson(await buildBackup(photos)); await db.kv.put({ key: 'lastExport', value: Date.now() }); toast(import.meta.env.VITE_ARTIFACT ? 'Respaldo copiado: pegalo en un archivo o nota' : 'Respaldo descargado') }}>Exportar todo</button>
         <button className="btn block" onClick={() => file.current?.click()}>Importar respaldo</button>
         <input ref={file} type="file" accept="application/json" hidden onChange={async e => {
           const f = e.target.files?.[0]; e.target.value = ''
