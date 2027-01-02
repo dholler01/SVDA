@@ -59,7 +59,8 @@ blockquote{margin:0 0 6px;font-size:1.1rem}
 <script>
 "use strict";
 const KEY="amanecer.v1";
-let S={start:null,goal:90,notes:{},done:{},log:{}};
+let S={start:null,goal:90,past:0,notes:{},done:{},log:{},urges:[],slips:[],deposits:[]};
+const LISTS=["urges","slips","deposits","gone"];S.gone=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const touched=new Set();
 let cloud=null,ready=false,busy=false,again=false,wait,status="Conectando para guardar...";
@@ -83,7 +84,8 @@ async function connect(){
   if(snap.exists){
    const c=JSON.parse(JSON.stringify(snap.data()));
    for(const g of["notes","done","log"])c[g]=Object.assign({},S[g],c[g]);
-   for(const k of touched){const [g,f]=k.split(":");if(f)c[g][f]=S[g][f];else c[g]=S[g]}
+   for(const g of LISTS){const m=new Map([...(c[g]||[]),...S[g]].map(x=>[x.t,x]));c[g]=[...m.values()].sort((a,b)=>a.t-b.t)}
+   for(const k of touched){const [g,f]=k.split(":");if(LISTS.includes(g))continue;if(f)c[g][f]=S[g][f];else c[g]=S[g]}
    Object.assign(S,c);local();
   }
   cloud=doc;ready=true;
@@ -179,8 +181,10 @@ return `<svg viewBox="0 0 140 210" aria-hidden="true"><rect width="140" height="
 const HABITS=[["fe","Orar y leer la Biblia 5 días"],["cuerpo","Moverme o entrenar 3 veces"],["mente","Leer 30 páginas"],["plata","Anotar gastos y apartar para el auto"],["gente","Llamar o ver a alguien que me hace bien"],["dormir","Dormir 7 horas la mayoría de noches"]];
 const STEPS=["Elige un hábito pequeño y hazlo a la misma hora todos los días.","Escribe tres cosas que agradeces.","Aprende una habilidad que pueda darte ingresos.","Pide perdón o perdona a alguien.","Ordena tu cuarto y tu semana el domingo.","Pregunta a alguien que admiras cómo logró lo suyo.","Sirve a alguien sin esperar nada.","Pasa una tarde sin redes."];
 const yr=()=>{const n=new Date(),y=n.getFullYear(),day=Math.round((new Date(y,n.getMonth(),n.getDate())-new Date(y,0,1))/864e5)+1,total=Math.round((new Date(y+1,0,1)-new Date(y,0,1))/864e5);return{y,day,total,left:total-day,week:Math.min(51,Math.floor((day-1)/7))}};
-const num=k=>Math.max(0,parseFloat(String(S.notes[k]||"").replace(/[.,\s](?=\d{3}(\D|$))/g,"").replace(",","."))||0);
-const saved=()=>num("ahorrado")+num("frasco")*num("ganadas");
+const parseAmount=v=>Math.max(0,parseFloat(String(v||"").replace(/[.,\s](?=\d{3}(\D|$))/g,"").replace(",","."))||0);
+const num=k=>parseAmount(S.notes[k]);
+const deps=()=>S.deposits.filter(d=>!S.gone.some(g=>g.t===d.t));
+const saved=()=>num("ahorrado")+num("frasco")*num("ganadas")+deps().reduce((a,d)=>a+d.n,0);
 const cur=()=>esc(S.notes.moneda||"Bs");
 const fmt=n=>Math.round(n).toLocaleString("es-BO");
 function carInfo(){
@@ -197,24 +201,50 @@ function road(){return `<svg id="road" viewBox="0 0 360 300" role="img" aria-lab
 function drive(){const w=document.getElementById("way");if(!w)return;const L=w.getTotalLength(),k=num("precio")?Math.min(1,saved()/num("precio")):0,at=x=>w.getPointAtLength(x*L),c=at(k);
  document.getElementById("car").setAttribute("transform",`translate(${c.x} ${c.y-6})`);
  document.getElementById("flags").innerHTML=[.25,.5,.75].map(m=>{const q=at(m);return `<circle cx="${q.x}" cy="${q.y}" r="13" fill="${k>=m?"#f5b942":"#eef0f8"}"/><text x="${q.x}" y="${q.y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b2038">${m*100}%</text>`}).join("")}
+const live=g=>{const x=new Set(S.gone.map(y=>y.t));return S[g].filter(y=>!x.has(y.t))};
+const HALT=["Hambre","Enojo o estrés","Soledad","Cansancio","Aburrimiento","Amigos tomando","Fiesta o celebración","Tristeza","Weed"];
+const HELPED=["Esperar","Orar","Llamar","Comer","Irme","Moverme","Nada"];
+const pick=(id,l)=>`<label for="${id}"><b>${l[0]}</b></label><select id="${id}">${l[1].map(o=>`<option>${o}</option>`).join("")}</select>`;
+const mode=a=>{const m={};a.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]};
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+function pattern(){const u=live("urges");if(!u.length)return "<p>Aún no hay registros. Anota la próxima vez que te den ganas.</p>";
+ const why=mode(u.map(x=>x.why)),day=mode(u.map(x=>DIAS[new Date(x.t).getDay()])),help=mode(u.filter(x=>x.help!=="Nada").map(x=>x.help)),avg=(u.reduce((a,x)=>a+x.n,0)/u.length).toFixed(1);
+ return `<p>Registros: <b>${u.length}</b>. Intensidad media: <b>${avg} de 10</b>.</p><p>Lo que más aparece: <b>${why[0]}</b> (${why[1]}). Día más frecuente: <b>${day[0]}</b>.</p>${help?`<p>Lo que más te ha servido: <b>${help[0]}</b>.</p>`:""}`+
+ u.slice(-5).reverse().map(x=>`<p class="soft">${new Date(x.t).toLocaleDateString("es-BO")}: ${x.n}/10, ${x.why}, ${x.help} <button class="alt" data-a="del" data-v="${x.t}">Borrar</button></p>`).join("")}
+const since=k=>{const v=S.notes[k];return v?Math.max(0,Math.round((Date.parse(ymd())-Date.parse(v))/864e5)):0};
+const summary=()=>["Mi camino, "+ymd(),"Días sin tomar ahora: "+days(),"Días sumados en total: "+(S.past+days()),"Registros de ganas: "+live("urges").length,"Ahorrado para el auto: "+fmt(saved())+" "+(S.notes.moneda||"Bs"),"Mi motivo: "+(S.notes.id2||"-")].join("\n");
 const VIEWS={
+registro(){return `<h2>Mis ganas</h2><div class="card"><label for="un"><b>¿Qué tan fuertes, de 0 a 10?</b></label><input type="range" id="un" min="0" max="10" value="5" oninput="this.nextElementSibling.textContent=this.value"><output>5</output>${pick("uw",["¿Qué pasaba?",HALT])}${pick("uh",["¿Qué hiciste?",HELPED])}<button data-a="urge">Guardar registro</button></div><div class="card"><h3>Mi patrón</h3>${pattern()}</div>`},
+caida(){return `<h2>Tomaste. Sigamos</h2><div class="card"><p>Una caída no borra los ${S.past+days()} días que ya sumaste. El peligro es pensar "ya fallé, da igual".</p><ol><li>Para aquí: no tomes más y no manejes.</li><li>Ponte a salvo y avisa a tu persona.</li><li>Si te golpeaste, no recuerdas algo importante o te sientes muy mal, busca atención médica.</li><li>Mañana, sin insultarte, responde abajo.</li></ol></div>
+ <div class="card">${field("c_donde","¿Dónde estaba y con quién?","",1)}${field("c_antes","¿Qué sentía antes?","",1)}${field("c_cambio","¿Qué haré distinto?","",1)}</div><div class="card"><p>1 Juan 1:9: "Si confesamos nuestros pecados, él es fiel y justo para que nos perdone".</p></div>`},
+mas(){return `<h2>Más herramientas</h2>`+
+ fold("Pros y contras",field("pro","Lo que gano sin tomar","",1)+field("contra","Lo que me daba el trago y cómo lo cubro ahora","",1))+
+ fold("Practicar el no",p("<b>1.</b> \"No, gracias.\"")+p("<b>2.</b> \"En serio, hoy no. Pásame una soda.\"")+p("<b>3.</b> \"Dejé de tomar. Si insistes, me voy.\"")+p("Dilo en voz alta tres veces, mirando al frente."))+
+ fold("Qué puede mejorar al dejarlo",p("Es orientativo y cambia según cada persona.")+p("<b>Primeros días:</b> el sueño y el ánimo pueden estar revueltos. Si tienes temblores, sudor fuerte o confusión, ve al médico.")+p("<b>Semanas:</b> muchas personas notan mejor sueño y más energía.")+p("<b>Uno a tres meses:</b> suele seguir mejorando el ánimo y la salud."))+
+ fold("Dejar la weed",field("weed","Día desde que no fumo (año-mes-día)","2027-01-01")+p(`Llevas <b>${since("weed")}</b> días.`)+p("Lo más molesto suele aparecer la primera semana y bajar en unas semanas; el sueño puede tardar más. Ayudan una hora fija para despertar, luz de día, caminar y menos café."))+
+ fold("Mis teléfonos de ayuda",field("tel","Médico, psicólogo, emergencias y familia","Anota números que ya hayas confirmado",1))+
+ fold("Copiar mi resumen",p("Para mandarlo a tu persona de apoyo. Revísalo antes: incluye datos personales.")+`<textarea id="res" readonly>${esc(summary())}</textarea><button data-a="copy">Copiar</button>`)},
 menu(){const Y=yr();return `<h2>Mi camino</h2><p class="soft">Un día a la vez, con Dios.</p>
  <button class="door d1" data-a="go" data-v="hoy"><b>Amanecer-alcohol</b>${S.start?days()+(days()===1?" día":" días")+" sin tomar":"Tu plan para dejar de tomar"}<br><span>${S.start?"Entrar":"Empezar"}</span></button>
  <button class="door d2" data-a="go" data-v="anio"><b>Mi año ${Y.y}</b>Quedan ${52-Y.week} semanas. Tu meta: ${esc(S.notes.auto)||"tu auto"}<br><span>Entrar</span></button>`},
 anio(){const Y=yr();return `<h2>Mi año ${Y.y}</h2><div class="card"><p><b>Semana ${Y.week+1} de 52.</b> Día ${Y.day} de ${Y.total}; quedan ${Y.left} días.</p><div class="weeks" role="img" aria-label="Semana ${Y.week+1} de 52">${Array.from({length:52},(_,i)=>`<i class="${i<Y.week?"y":i===Y.week?"now":""}"></i>`).join("")}</div></div>
  <div class="card"><h3>Paso de esta semana</h3><p>${STEPS[Y.week%STEPS.length]}</p></div>`},
 auto(){return `<h2>${esc(S.notes.auto)||"Mi auto"}</h2>${road()}<div class="card" id="carinfo" aria-live="polite">${carInfo()}</div>
- <div class="card">${field("auto","¿Qué auto quieres?","Marca, modelo y año")}${field("precio","Precio, solo números","Ej: 70000")}${field("ahorrado","Cuánto llevas ahorrado","Ej: 5000")}${field("moneda","Moneda","Bs o $us")}<label for="fecha"><b>¿Para qué fecha?</b></label><input type="date" id="fecha" data-n="fecha" value="${esc(S.notes.fecha)||yr().y+"-12-31"}">
+ <div class="card"><label for="depn"><b>Aparté dinero hoy</b></label><input id="depn" inputmode="decimal" placeholder="Ej: 200"><button data-a="dep">Sumar ahorro</button>${deps().slice(-5).reverse().map(d=>`<p class="soft">${new Date(d.t).toLocaleDateString("es-BO")}: ${fmt(d.n)} <button class="alt" data-a="del" data-v="${d.t}">Borrar</button></p>`).join("")}</div>
+ ${fold("Antes de comprar un auto usado",check("au1","Confirmé en tránsito los papeles y que no tenga deudas ni gravámenes")+check("au2","Un mecánico de confianza lo revisó")+check("au3","Sé cuánto cuesta la transferencia, el SOAT y el impuesto anual")+check("au4","Tengo un fondo aparte para arreglos")+check("au5","Lo probé manejando"))}
+ <div class="card">${field("auto","¿Qué auto quieres?","Marca, modelo y año")}${field("precio","Precio, solo números","Ej: 70000")}${field("ahorrado","Lo que ya tenías ahorrado al empezar","Ej: 5000")}${field("moneda","Moneda","Bs o $us")}<label for="fecha"><b>¿Para qué fecha?</b></label><input type="date" id="fecha" data-n="fecha" value="${esc(S.notes.fecha)||yr().y+"-12-31"}">
  <p class="soft">También suma lo que anotaste en Reto como no gastado en trago: ${fmt(num("frasco")*num("ganadas"))} (en la misma moneda).</p><p class="soft">Además del precio, aparta para papeles, seguro y mantenimiento.</p></div>`},
 crecer(){const Y=yr(),k=Y.y+"w"+(Y.week+1),n=HABITS.filter(h=>S.done[k+h[0]]).length;return `<h2>Crecer</h2><div class="card"><h3>Semana ${Y.week+1}: ${n} de ${HABITS.length}</h3>${HABITS.map(h=>check(k+h[0],h[1])).join("")}</div>
+ <div class="card"><h3>Mi plan en 4 pasos</h3>${field(k+"w1","Deseo de esta semana","Ej: ir al gym 3 veces")}${field(k+"w2","Lo mejor que pasaría si lo logro","")}${field(k+"w3","Mi obstáculo interno","Ej: flojera al volver")}${field(k+"w4","Si aparece el obstáculo, entonces...","")}</div>
+ <div class="card"><h3>Últimas 8 semanas</h3>${Array.from({length:8},(_,i)=>Y.week-7+i).filter(w=>w>=0).map(w=>{const c=HABITS.filter(h=>S.done[Y.y+"w"+(w+1)+h[0]]).length;return `<p style="margin:2px 0">Semana ${w+1}: ${"●".repeat(c)}${"○".repeat(HABITS.length-c)}</p>`}).join("")}<p class="soft">Fallar una vez no arruina un hábito. Volver pronto es lo que cuenta.</p></div>
  <div class="card">${field(k+"bien","¿Qué hice bien esta semana?","",1)}${field(k+"mejorar","¿Qué mejoro la próxima?","",1)}</div>`},
 hoy(){const t=S.log[ymd()];return sky()+
  `<div class="card"><label for="desde"><b>¿Desde qué día no tomas?</b></label><input type="date" id="desde" max="${ymd()}" value="${S.start||""}"><div class="row"><button class="alt" data-a="yesterday">Desde ayer</button></div></div>
  <div class="card"><h3>Tu promesa de hoy</h3><p class="soft">"Señor, hoy no tomo. Ayúdame."</p><div class="row">
- ${S.start?`<button class="${t?"on":"sun"}" data-a="pledge">${t?"Prometido hoy":"Hoy no tomo"}</button><button class="alt" data-a="slip">Tomé: empezar de nuevo</button>`:`<button class="sun" data-a="start">Empezar hoy</button>`}</div>
- ${S.notes.slipped?'<p>Caer no borra lo aprendido. Anota qué pasó en Plan y sigue.</p>':""}</div>
- <div class="card"><h3>¿Te están dando ganas?</h3><div class="row"><button data-a="go" data-v="sos">Ayuda ahora</button></div></div>`},
-sos(){return `<h2>Espera 10 minutos</h2><div class="card" style="text-align:center"><div id="breath"></div><p id="btxt" aria-live="polite">Respira con el círculo.</p><button data-a="breath">Respirar</button></div>
+ ${S.start?`<button class="${t?"on":"sun"}" data-a="pledge">${t?"Prometido hoy":"Hoy no tomo"}</button><button class="alt" data-a="slip">Tomé</button>`:`<button class="sun" data-a="start">Empezar hoy</button>`}</div>
+ ${`<p class="soft">Días sumados en total: <b>${S.past+days()}</b></p>`}</div>
+ <div class="card"><div class="row"><button class="alt" data-a="go" data-v="registro">Mis ganas y mi patrón</button><button class="alt" data-a="go" data-v="mas">Más herramientas</button></div></div><div class="card"><h3>¿Te están dando ganas?</h3><div class="row"><button data-a="go" data-v="sos">Ayuda ahora</button></div></div>`},
+sos(){return `<h2>Espera 10 minutos</h2><div class="row"><button class="alt" data-a="go" data-v="registro">Anotar estas ganas</button></div><div class="card" style="text-align:center"><div id="breath"></div><p id="btxt" aria-live="polite">Respira con el círculo.</p><button data-a="breath">Respirar</button></div>
  <div class="card"><h3>Pregúntate</h3><p>¿Tengo hambre, enojo, soledad o cansancio?</p></div>
  <div class="card"><h3>Tu frase</h3><p>${esc(S.notes.frase)||"No tomo, gracias."}</p><h3>Escríbele a</h3><p>${esc(S.notes.persona)||"Anota tu persona de apoyo en Plan."}</p></div>
  ${S.notes.lista?`<div class="card"><h3>Recuerda lo que te costó</h3><p>${esc(S.notes.lista)}</p></div>`:""}
@@ -254,7 +284,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(a==="start"){S.start=ymd();S.log={[ymd()]:1};touched.add("start").add("log")}
  if(a==="yesterday"){S.start=ymd(new Date(Date.now()-864e5));touched.add("start")}
  if(a==="pledge"){S.log[ymd()]=1;delete S.notes.slipped;touched.add("log:"+ymd())}
- if(a==="slip"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Toca otra vez para reiniciar";return}S.start=ymd();S.log={};S.notes.slipped="1";touched.add("start").add("log").add("notes:slipped")}
+ if(a==="slip"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Toca otra vez para confirmar";return}S.past+=days();S.slips.push({t:Date.now()});S.start=ymd();delete S.log[ymd()];view="caida";touched.add("past").add("start").add("log")}
+ if(a==="urge"){const g=i=>document.getElementById(i).value;S.urges.push({t:Date.now(),n:+g("un"),why:g("uw"),help:g("uh")})}
+ if(a==="del")S.gone.push({t:+v});
+ if(a==="copy"){const el=document.getElementById("res");el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>b.textContent="Copiado").catch(()=>b.textContent="Selecciona el texto y cópialo");return}
+ if(a==="dep"){const el=document.getElementById("depn"),n=parseAmount(el.value);if(!n){el.focus();return}S.deposits.push({t:Date.now(),n})}
  if(a==="goal"){S.goal=+v;touched.add("goal")}
  save();render()});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset.n){S.notes[t.dataset.n]=t.value;touched.add("notes:"+t.dataset.n);const d=document.getElementById("decl");if(d)d.innerHTML=decl();const m=document.getElementById("money");if(m)m.textContent=money();const c=document.getElementById("carinfo");if(c){c.innerHTML=carInfo();drive()}}if(t.dataset.c){S.done[t.dataset.c]=t.checked;touched.add("done:"+t.dataset.c);if(view==="crecer"){save();render();return}}save()});
