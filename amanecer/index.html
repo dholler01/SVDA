@@ -54,7 +54,36 @@ blockquote{margin:0 0 6px;font-size:1.1rem}
 const KEY="amanecer.v1";
 let S={start:null,goal:90,notes:{},done:{},log:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const touched=new Set();
+let cloud=null,ready=false,busy=false,again=false,wait,status="Conectando para guardar...";
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+function say(t){status=t;const el=document.getElementById("status");if(el)el.textContent=t}
+const save=()=>{local();if(!ready)return;say("Guardando...");clearTimeout(wait);wait=setTimeout(push,600)};
+async function push(){
+ if(!cloud)return;if(busy){again=true;return}busy=true;
+ try{await cloud.set(JSON.parse(JSON.stringify(S)));say("Guardado en tu cuenta")}
+ catch(e){say("No se pudo guardar en tu cuenta. Revisa tu internet.")}
+ busy=false;if(again){again=false;push()}
+}
+const noCloud=()=>say(local()?"Solo se guarda en este navegador. Abre la app con tu cuenta de Claude.":"Aquí no se puede guardar. Abre la app con tu cuenta de Claude.");
+async function connect(){
+ try{
+  const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+  if(!db||!user)return noCloud();
+  const doc=db.doc("data/users/"+await user.id()+"/main");
+  const snap=await doc.get();
+  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return noCloud();
+  if(snap.exists){
+   const c=JSON.parse(JSON.stringify(snap.data()));
+   for(const g of["notes","done","log"])c[g]=Object.assign({},S[g],c[g]);
+   for(const k of touched){const [g,f]=k.split(":");if(f)c[g][f]=S[g][f];else c[g]=S[g]}
+   Object.assign(S,c);local();
+  }
+  cloud=doc;ready=true;
+  const a=document.activeElement;if(!a||!/INPUT|TEXTAREA/.test(a.tagName))render();
+  if(touched.size||(!snap.exists&&(S.start||Object.keys(S.notes).length)))save();else say("Guardado en tu cuenta");
+ }catch(e){noCloud()}
+}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ymd=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const days=()=>{if(!S.start)return 0;return Math.max(0,Math.round((Date.parse(ymd())-Date.parse(S.start))/864e5))};
@@ -142,7 +171,8 @@ return `<svg viewBox="0 0 140 210" aria-hidden="true"><rect width="140" height="
 
 const VIEWS={
 hoy(){const t=S.log[ymd()];return sky()+
- `<div class="card"><h3>Tu promesa de hoy</h3><p class="soft">"Señor, hoy no tomo. Ayúdame."</p><div class="row">
+ `<div class="card"><label for="desde"><b>¿Desde qué día no tomas?</b></label><input type="date" id="desde" max="${ymd()}" value="${S.start||""}"><div class="row"><button class="alt" data-a="yesterday">Desde ayer</button></div></div>
+ <div class="card"><h3>Tu promesa de hoy</h3><p class="soft">"Señor, hoy no tomo. Ayúdame."</p><div class="row">
  ${S.start?`<button class="${t?"on":"sun"}" data-a="pledge">${t?"Prometido hoy":"Hoy no tomo"}</button><button class="alt" data-a="slip">Tomé: empezar de nuevo</button>`:`<button class="sun" data-a="start">Empezar hoy</button>`}</div>
  ${S.notes.slipped?'<p>Caer no borra lo aprendido. Anota qué pasó en Plan y sigue.</p>':""}</div>
  <div class="card"><h3>¿Te están dando ganas?</h3><div class="row"><button data-a="go" data-v="sos">Ayuda ahora</button></div></div>`},
@@ -151,7 +181,7 @@ sos(){return `<h2>Espera 10 minutos</h2><div class="card" style="text-align:cent
  <div class="card"><h3>Tu frase</h3><p>${esc(S.notes.frase)||"No tomo, gracias."}</p><h3>Escríbele a</h3><p>${esc(S.notes.persona)||"Anota tu persona de apoyo en Plan."}</p></div>
  ${S.notes.lista?`<div class="card"><h3>Recuerda lo que te costó</h3><p>${esc(S.notes.lista)}</p></div>`:""}
  <div class="card"><blockquote>${VERSES[0][1]}</blockquote><p class="soft">${VERSES[0][0]}</p></div>`},
-plan(){return `<h2>Mi plan</h2><p class="soft">Se guarda solo, en este navegador.</p>`+
+plan(){return `<h2>Mi plan</h2><p class="soft">Se guarda solo. Arriba ves el estado.</p>`+
  fold("1. Mi decisión",field("voto","Mi voto","Delante de Dios, no tomaré hasta el... porque...",1))+
  fold("2. Mis planes si pasa, hago",field("si1","Si me ofrecen un trago","digo...")+field("si2","Si es viernes de noche","voy a...")+field("si3","Si me siento solo o enojado","llamo a...")+field("frase","Mi frase para rechazar","No tomo, gracias"))+
  fold("3. Apoyo profesional",field("pro","Médico o psicólogo y fecha de cita","")+p("Lleva esto: cuánto tomas, los blackouts, la weed, golpes y la medicación."))+
@@ -177,18 +207,22 @@ const money=()=>{const a=parseFloat(S.notes.frasco)||0,b=parseInt(S.notes.ganada
 const NAV=[["hoy","Hoy"],["sos","SOS"],["plan","Plan"],["fe","Fe"],["ayuda","Ayudas"],["yo","Yo"],["reto","Reto"],["libros","Libros"],["salud","Salud"]];
 let view="hoy",timer;
 const app=document.getElementById("app"),nav=document.getElementById("nav");
-function render(){clearInterval(timer);app.innerHTML=VIEWS[view]();nav.innerHTML=NAV.map(([k,l])=>`<button role="tab" aria-selected="${k===view}" data-a="go" data-v="${k}">${l}</button>`).join("")}
+function render(){clearInterval(timer);app.innerHTML=`<p class="soft" id="status" role="status">${esc(status)}</p>`+VIEWS[view]();nav.innerHTML=NAV.map(([k,l])=>`<button role="tab" aria-selected="${k===view}" data-a="go" data-v="${k}">${l}</button>`).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==="go"){view=v;render();scrollTo(0,0);return}
  if(a==="book"){const k=BOOKS[v],el=document.getElementById("bookinfo");el.innerHTML=`<div class="card"><h3>${k[0]}</h3><p>${k[3]}</p>${["Idea 1","Idea 2","Idea 3"].map((t,i)=>fold(t,p(k[4][i]))).join("")}</div>`;el.scrollIntoView({behavior:"smooth"});return}
  if(a==="breath"){clearInterval(timer);let inn=false;const c=document.getElementById("breath"),t=document.getElementById("btxt");const step=()=>{inn=!inn;c.style.transform=inn?"scale(1)":"scale(.6)";t.textContent=inn?"Inhala":"Exhala"};step();timer=setInterval(step,4000);return}
- if(a==="start"){S.start=ymd();S.log={[ymd()]:1}}
- if(a==="pledge"){S.log[ymd()]=1;delete S.notes.slipped}
- if(a==="slip"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Toca otra vez para reiniciar";return}S.start=ymd();S.log={};S.notes.slipped="1"}
- if(a==="goal")S.goal=+v;
+ if(a==="start"){S.start=ymd();S.log={[ymd()]:1};touched.add("start").add("log")}
+ if(a==="yesterday"){S.start=ymd(new Date(Date.now()-864e5));touched.add("start")}
+ if(a==="pledge"){S.log[ymd()]=1;delete S.notes.slipped;touched.add("log:"+ymd())}
+ if(a==="slip"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Toca otra vez para reiniciar";return}S.start=ymd();S.log={};S.notes.slipped="1";touched.add("start").add("log").add("notes:slipped")}
+ if(a==="goal"){S.goal=+v;touched.add("goal")}
  save();render()});
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.n){S.notes[t.dataset.n]=t.value;const d=document.getElementById("decl");if(d)d.innerHTML=decl();const m=document.getElementById("money");if(m)m.textContent=money()}if(t.dataset.c)S.done[t.dataset.c]=t.checked;save()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.n){S.notes[t.dataset.n]=t.value;touched.add("notes:"+t.dataset.n);const d=document.getElementById("decl");if(d)d.innerHTML=decl();const m=document.getElementById("money");if(m)m.textContent=money()}if(t.dataset.c){S.done[t.dataset.c]=t.checked;touched.add("done:"+t.dataset.c)}save()});
+document.addEventListener("change",e=>{if(e.target.id!=="desde")return;const v=e.target.value;if(v>ymd())return;S.start=v||null;touched.add("start");save();render()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&ready){clearTimeout(wait);push()}});
 render();
+if(window.claude&&window.claude.use)connect();else noCloud();
 </script>
 </body>
 </html>
