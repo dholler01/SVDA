@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Amanecer</title>
-<meta name="claude:search" content="Amanecer es una app para dejar el alcohol con fe. Cuenta los días, guarda tu plan, ofrece ayuda para las ganas, versículos, retos y resúmenes de libros. El sol sube en el cielo con cada día.">
+<title>Mi camino</title>
+<meta name="claude:search" content="Mi camino es un menú personal con dos apartados. Amanecer ayuda a dejar el alcohol con fe. Mi año muestra las semanas que faltan, hábitos para crecer y un camino donde un auto avanza según el ahorro.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef0f8;--card:#fff;--ink:#1b2038;--soft:#565d7c;--line:#d8dbea;--night:#232a55;--sun:#f5b942;--rose:#e8877a;--leaf:#2f6f5e}
@@ -41,6 +41,13 @@ nav button[aria-selected=true]{background:var(--night);color:#fff}
 .grid i{aspect-ratio:1;border-radius:50%;background:var(--line)}.grid i.y{background:var(--sun)}
 blockquote{margin:0 0 6px;font-size:1.1rem}
 .warn{border:2px solid var(--rose)}
+.door{display:block;width:100%;text-align:left;border-radius:24px;padding:22px;margin:14px 0;font-weight:400}
+.door b{display:block;font:800 1.9rem/1.15 "Bricolage Grotesque",system-ui,sans-serif;margin-bottom:6px}
+.door span{display:inline-block;margin-top:12px;background:var(--sun);color:#1b2038;font-weight:700;border-radius:999px;padding:9px 20px}
+.d1{background:linear-gradient(160deg,#232a55,#6b4a7d)}.d2{background:linear-gradient(160deg,#1f5c58,#2f7d5f)}
+.weeks{display:grid;grid-template-columns:repeat(13,1fr);gap:5px}
+.weeks i{aspect-ratio:1;border-radius:4px;background:var(--line)}.weeks i.y{background:var(--leaf)}.weeks i.now{background:var(--sun)}
+#road{display:block;width:100%;border-radius:18px;background:#1f5c58}
 #breath{width:120px;height:120px;border-radius:50%;background:var(--sun);margin:16px auto;transform:scale(.6);transition:transform 4s ease-in-out}
 @media(prefers-reduced-motion:reduce){#breath{transition:none}}
 [hidden]{display:none!important}
@@ -169,7 +176,38 @@ const cover=(b,i)=>{const w=b[0].split(" "),l=[""];w.forEach(x=>{if((l[l.length-
 const art=['<circle cx="70" cy="150" r="34" fill="#f5b942"/>','<path d="M30 190L70 120L110 190Z" fill="#f5b942"/>','<path d="M20 160q25-40 50 0t50 0" stroke="#f5b942" stroke-width="9" fill="none"/>','<circle cx="70" cy="165" r="30" fill="none" stroke="#f5b942" stroke-width="9"/>','<path d="M62 115h16v25h24v16H78v40H62v-40H38v-16h24z" fill="#f5b942"/>','<path d="M30 185h20v-20h20v-20h20v-20h20v60z" fill="#f5b942"/>','<path d="M70 115c30 35 35 75 0 80c-35-5-30-45 0-80z" fill="#f5b942"/>'][i];
 return `<svg viewBox="0 0 140 210" aria-hidden="true"><rect width="140" height="210" fill="${b[2]}"/><rect width="9" height="210" fill="#0004"/>${l.map((t,n)=>`<text x="18" y="${30+n*18}" fill="#fff" font-family="Bricolage Grotesque,sans-serif" font-weight="800" font-size="14">${t}</text>`).join("")}${art}</svg>`};
 
+const HABITS=[["fe","Orar y leer la Biblia 5 días"],["cuerpo","Moverme o entrenar 3 veces"],["mente","Leer 30 páginas"],["plata","Anotar gastos y apartar para el auto"],["gente","Llamar o ver a alguien que me hace bien"],["dormir","Dormir 7 horas la mayoría de noches"]];
+const STEPS=["Elige un hábito pequeño y hazlo a la misma hora todos los días.","Escribe tres cosas que agradeces.","Aprende una habilidad que pueda darte ingresos.","Pide perdón o perdona a alguien.","Ordena tu cuarto y tu semana el domingo.","Pregunta a alguien que admiras cómo logró lo suyo.","Sirve a alguien sin esperar nada.","Pasa una tarde sin redes."];
+const yr=()=>{const n=new Date(),y=n.getFullYear(),day=Math.round((new Date(y,n.getMonth(),n.getDate())-new Date(y,0,1))/864e5)+1,total=Math.round((new Date(y+1,0,1)-new Date(y,0,1))/864e5);return{y,day,total,left:total-day,week:Math.min(51,Math.floor((day-1)/7))}};
+const num=k=>Math.max(0,parseFloat(String(S.notes[k]||"").replace(/[.,\s](?=\d{3}(\D|$))/g,"").replace(",","."))||0);
+const saved=()=>num("ahorrado")+num("frasco")*num("ganadas");
+const cur=()=>esc(S.notes.moneda||"Bs");
+const fmt=n=>Math.round(n).toLocaleString("es-BO");
+function carInfo(){
+ const price=num("precio"),have=saved();if(!price)return "<p>Pon el precio para ver cuánto te falta.</p>";
+ const miss=Math.max(0,price-have),pct=Math.min(100,Math.floor(have/price*100));
+ if(!miss)return "<p><b>¡Llegaste a tu meta!</b> Da gracias y revisa bien el auto antes de comprar.</p>";
+ const end=S.notes.fecha||yr().y+"-12-31",left=(Date.parse(end)-Date.parse(ymd()))/864e5,w=Math.ceil(left/7);
+ return `<p><b>Llevas ${pct}%</b>: ${fmt(have)} ${cur()}. Te faltan ${fmt(miss)} ${cur()}.</p>`+(w>0?`<p>Para llegar a tiempo: <b>${fmt(Math.ceil(miss/w))} ${cur()} por semana</b> durante ${w} semanas.</p>`:"<p>Esa fecha ya pasó. Elige una nueva.</p>")}
+function road(){return `<svg id="road" viewBox="0 0 360 300" role="img" aria-label="Camino hacia tu auto">
+<path id="way" d="M30 270H270C340 270 340 190 270 190H90C20 190 20 110 90 110H270C340 110 340 40 270 40" fill="none" stroke="#1b2038" stroke-width="30" stroke-linecap="round"/>
+<path d="M30 270H270C340 270 340 190 270 190H90C20 190 20 110 90 110H270C340 110 340 40 270 40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 10"/>
+<g id="flags"></g><text x="225" y="30" font-size="30">🏁</text>
+<g id="car"><rect x="-19" y="-12" width="38" height="17" rx="7" fill="#f5b942"/><path d="M-9 -11l5-9h12l7 9z" fill="#f5b942"/><circle cx="-10" cy="6" r="6" fill="#fff"/><circle cx="11" cy="6" r="6" fill="#fff"/></g></svg>`}
+function drive(){const w=document.getElementById("way");if(!w)return;const L=w.getTotalLength(),k=num("precio")?Math.min(1,saved()/num("precio")):0,at=x=>w.getPointAtLength(x*L),c=at(k);
+ document.getElementById("car").setAttribute("transform",`translate(${c.x} ${c.y-6})`);
+ document.getElementById("flags").innerHTML=[.25,.5,.75].map(m=>{const q=at(m);return `<circle cx="${q.x}" cy="${q.y}" r="13" fill="${k>=m?"#f5b942":"#eef0f8"}"/><text x="${q.x}" y="${q.y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1b2038">${m*100}%</text>`}).join("")}
 const VIEWS={
+menu(){const Y=yr();return `<h2>Mi camino</h2><p class="soft">Un día a la vez, con Dios.</p>
+ <button class="door d1" data-a="go" data-v="hoy"><b>Amanecer-alcohol</b>${S.start?days()+(days()===1?" día":" días")+" sin tomar":"Tu plan para dejar de tomar"}<br><span>${S.start?"Entrar":"Empezar"}</span></button>
+ <button class="door d2" data-a="go" data-v="anio"><b>Mi año ${Y.y}</b>Quedan ${52-Y.week} semanas. Tu meta: ${esc(S.notes.auto)||"tu auto"}<br><span>Entrar</span></button>`},
+anio(){const Y=yr();return `<h2>Mi año ${Y.y}</h2><div class="card"><p><b>Semana ${Y.week+1} de 52.</b> Día ${Y.day} de ${Y.total}; quedan ${Y.left} días.</p><div class="weeks" role="img" aria-label="Semana ${Y.week+1} de 52">${Array.from({length:52},(_,i)=>`<i class="${i<Y.week?"y":i===Y.week?"now":""}"></i>`).join("")}</div></div>
+ <div class="card"><h3>Paso de esta semana</h3><p>${STEPS[Y.week%STEPS.length]}</p></div>`},
+auto(){return `<h2>${esc(S.notes.auto)||"Mi auto"}</h2>${road()}<div class="card" id="carinfo" aria-live="polite">${carInfo()}</div>
+ <div class="card">${field("auto","¿Qué auto quieres?","Marca, modelo y año")}${field("precio","Precio, solo números","Ej: 70000")}${field("ahorrado","Cuánto llevas ahorrado","Ej: 5000")}${field("moneda","Moneda","Bs o $us")}<label for="fecha"><b>¿Para qué fecha?</b></label><input type="date" id="fecha" data-n="fecha" value="${esc(S.notes.fecha)||yr().y+"-12-31"}">
+ <p class="soft">También suma lo que anotaste en Reto como no gastado en trago: ${fmt(num("frasco")*num("ganadas"))} (en la misma moneda).</p><p class="soft">Además del precio, aparta para papeles, seguro y mantenimiento.</p></div>`},
+crecer(){const Y=yr(),k=Y.y+"w"+(Y.week+1),n=HABITS.filter(h=>S.done[k+h[0]]).length;return `<h2>Crecer</h2><div class="card"><h3>Semana ${Y.week+1}: ${n} de ${HABITS.length}</h3>${HABITS.map(h=>check(k+h[0],h[1])).join("")}</div>
+ <div class="card">${field(k+"bien","¿Qué hice bien esta semana?","",1)}${field(k+"mejorar","¿Qué mejoro la próxima?","",1)}</div>`},
 hoy(){const t=S.log[ymd()];return sky()+
  `<div class="card"><label for="desde"><b>¿Desde qué día no tomas?</b></label><input type="date" id="desde" max="${ymd()}" value="${S.start||""}"><div class="row"><button class="alt" data-a="yesterday">Desde ayer</button></div></div>
  <div class="card"><h3>Tu promesa de hoy</h3><p class="soft">"Señor, hoy no tomo. Ayúdame."</p><div class="row">
@@ -203,11 +241,12 @@ salud(){return `<h2>Emergencias</h2><div class="card warn"><h3>Golpe en la cabez
 
 const check=(id,l)=>`<label style="display:block;margin:8px 0"><input type="checkbox" data-c="${id}" style="width:auto;margin-right:8px" ${S.done[id]?"checked":""}>${l}</label>`;
 const decl=()=>{const n=S.notes;return esc(`Soy hijo de Dios. Yo no tomo${n.id2?" porque "+n.id2:""}.${n.id1?" Quiero ser alguien que "+n.id1+".":""}${n.id3?" Los viernes, "+n.id3+".":""}`)};
-const money=()=>{const a=parseFloat(S.notes.frasco)||0,b=parseInt(S.notes.ganadas)||0;return "Ahorrado: "+(a*b)+" Bs"};
-const NAV=[["hoy","Hoy"],["sos","SOS"],["plan","Plan"],["fe","Fe"],["ayuda","Ayudas"],["yo","Yo"],["reto","Reto"],["libros","Libros"],["salud","Salud"]];
-let view="hoy",timer;
+const money=()=>{return "Ahorrado: "+fmt(num("frasco")*num("ganadas"))+" "+cur()};
+const YEAR=[["menu","Menú"],["anio","Año"],["auto","Auto"],["crecer","Crecer"]];
+const NAV=[["menu","Menú"],["hoy","Hoy"],["sos","SOS"],["plan","Plan"],["fe","Fe"],["ayuda","Ayudas"],["yo","Yo"],["reto","Reto"],["libros","Libros"],["salud","Salud"]];
+let view="menu",timer;
 const app=document.getElementById("app"),nav=document.getElementById("nav");
-function render(){clearInterval(timer);app.innerHTML=`<p class="soft" id="status" role="status">${esc(status)}</p>`+VIEWS[view]();nav.innerHTML=NAV.map(([k,l])=>`<button role="tab" aria-selected="${k===view}" data-a="go" data-v="${k}">${l}</button>`).join("")}
+function render(){clearInterval(timer);app.innerHTML=`<p class="soft" id="status" role="status">${esc(status)}</p>`+VIEWS[view]();nav.hidden=view==="menu";nav.innerHTML=(YEAR.some(x=>x[0]===view)?YEAR:NAV).map(([k,l])=>`<button role="tab" aria-selected="${k===view}" data-a="go" data-v="${k}">${l}</button>`).join("");drive()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(a==="go"){view=v;render();scrollTo(0,0);return}
  if(a==="book"){const k=BOOKS[v],el=document.getElementById("bookinfo");el.innerHTML=`<div class="card"><h3>${k[0]}</h3><p>${k[3]}</p>${["Idea 1","Idea 2","Idea 3"].map((t,i)=>fold(t,p(k[4][i]))).join("")}</div>`;el.scrollIntoView({behavior:"smooth"});return}
@@ -218,7 +257,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(a==="slip"){if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Toca otra vez para reiniciar";return}S.start=ymd();S.log={};S.notes.slipped="1";touched.add("start").add("log").add("notes:slipped")}
  if(a==="goal"){S.goal=+v;touched.add("goal")}
  save();render()});
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.n){S.notes[t.dataset.n]=t.value;touched.add("notes:"+t.dataset.n);const d=document.getElementById("decl");if(d)d.innerHTML=decl();const m=document.getElementById("money");if(m)m.textContent=money()}if(t.dataset.c){S.done[t.dataset.c]=t.checked;touched.add("done:"+t.dataset.c)}save()});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.n){S.notes[t.dataset.n]=t.value;touched.add("notes:"+t.dataset.n);const d=document.getElementById("decl");if(d)d.innerHTML=decl();const m=document.getElementById("money");if(m)m.textContent=money();const c=document.getElementById("carinfo");if(c){c.innerHTML=carInfo();drive()}}if(t.dataset.c){S.done[t.dataset.c]=t.checked;touched.add("done:"+t.dataset.c);if(view==="crecer"){save();render();return}}save()});
 document.addEventListener("change",e=>{if(e.target.id!=="desde")return;const v=e.target.value;if(v>ymd())return;S.start=v||null;touched.add("start");save();render()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&ready){clearTimeout(wait);push()}});
 render();
